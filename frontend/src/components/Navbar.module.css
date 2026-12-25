@@ -1,0 +1,149 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  transition: background-color var(--transition-normal);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The smallest phones only have room for the symbol */
+@media (max-width: 23.5rem) {
+  .logoText {
+    display: none;
+  }
+}
+
+/* On phones the links are a panel below the bar */
+.nav {
+  display: none;
+  order: 1;
+  width: 100%;
+}
+
+.navOpen {
+  display: block;
+  animation: open var(--transition-normal);
+}
+
+.links {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.link:hover {
+  background-color: var(--color-subtle);
+  color: var(--color-text);
+}
+
+.active {
+  color: var(--color-accent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.iconButton:hover {
+  background-color: var(--color-subtle);
+}
+
+.iconButton:active {
+  transform: scale(0.92);
+}
+
+@media (min-width: 48rem) {
+  .bar {
+    column-gap: var(--space-6);
+  }
+
+  .logo {
+    font-size: var(--text-lg);
+  }
+
+  .nav {
+    display: block;
+    order: 0;
+    width: auto;
+  }
+
+  .navOpen {
+    animation: none;
+  }
+
+  .links {
+    display: flex;
+    padding: 0;
+  }
+
+  .link {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .menuButton {
+    display: none;
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}

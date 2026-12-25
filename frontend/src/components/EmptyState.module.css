@@ -1,0 +1,23 @@
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-16) var(--space-4);
+  text-align: center;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 1px dashed var(--color-control-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-muted);
+}
+
+.message {
+  max-width: 45ch;
+  margin-bottom: var(--space-2);
+  color: var(--color-muted);
+}

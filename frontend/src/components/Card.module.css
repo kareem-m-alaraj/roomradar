@@ -1,0 +1,41 @@
+.card {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-normal);
+}
+
+.interactive {
+  position: relative;
+  transition:
+    transform var(--transition-normal),
+    border-color var(--transition-normal),
+    background-color var(--transition-normal);
+}
+
+/* The shadow is always there and only fades in, because animating box-shadow is slow */
+.interactive::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal);
+}
+
+.interactive:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-control-border);
+}
+
+.interactive:hover::before {
+  opacity: 1;
+}
+
+.interactive:active {
+  transform: translateY(-1px) scale(0.99);
+}

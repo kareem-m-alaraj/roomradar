@@ -1,0 +1,15 @@
+.errorMessage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 40%, transparent);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-danger) 7%, var(--color-card));
+  color: var(--color-danger);
+}
+
+.errorMessage p {
+  flex: 1 1 12rem;
+}
