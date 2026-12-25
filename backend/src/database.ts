@@ -1,5 +1,6 @@
 // The only file that touches the data. Every function is async, so the in-memory arrays
 // can be replaced by real database queries without changing the rest of the app.
+import { getNow } from "./clock";
 import * as mockData from "./data/mockData";
 import { getUpToDateStatus } from "./services/bookingRules";
 import type { RuleError } from "./services/bookingRules";
@@ -229,7 +230,7 @@ export async function deleteScheduleEntry(id: number): Promise<boolean> {
 
 // Runs before every read, so missed check-ins are released without a background job
 function refreshBookingStatuses(): void {
-  const now = new Date();
+  const now = getNow();
   bookings = bookings.map((booking) => ({ ...booking, status: getUpToDateStatus(booking, now) }));
 }
 
@@ -270,7 +271,7 @@ export async function createBooking(
     userId,
     ...newBooking,
     status: "active",
-    createdAt: new Date().toISOString(),
+    createdAt: getNow().toISOString(),
   };
   bookings.push(booking);
   return { status: "success", booking };
@@ -319,7 +320,7 @@ export async function createReview(
     roomId,
     userId,
     ...newReview,
-    createdAt: new Date().toISOString(),
+    createdAt: getNow().toISOString(),
   };
   reviews.push(review);
   return addUserName(review);
@@ -357,7 +358,7 @@ export async function createNote(
     roomId,
     authorId,
     text,
-    createdAt: new Date().toISOString(),
+    createdAt: getNow().toISOString(),
   };
   notes.push(note);
   return note;

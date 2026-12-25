@@ -1,3 +1,4 @@
+import { getNow } from "../clock";
 import { cancelBookings, createNote, getBookings, getSchedule, getSettings } from "../database";
 import type { Booking, ScheduleEntry, SchedulePeriod } from "../types";
 import {
@@ -8,7 +9,7 @@ import {
 
 // BR-B11: cancels every current booking that clashes with one of these classes
 async function cancelClashingBookings(entries: ScheduleEntry[]): Promise<Booking[]> {
-  const clashingBookings = findBookingsToCancel(entries, await getBookings(), new Date());
+  const clashingBookings = findBookingsToCancel(entries, await getBookings(), getNow());
   await cancelBookings(clashingBookings.map((booking) => booking.id));
   return clashingBookings;
 }

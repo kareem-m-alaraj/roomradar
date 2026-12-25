@@ -1,3 +1,4 @@
+import { getNow } from "../clock";
 import { ADMIN_EMAILS, STUDENT_EMAIL_DOMAIN } from "../config";
 import { hashPassword } from "../services/passwords";
 import type {
@@ -27,7 +28,7 @@ const DEBATE_CLUB_ID = 4;
 const ADMIN_ID = 5;
 
 // Seed times are relative to the moment the server starts, so the demo always looks alive.
-const now = new Date();
+const now = getNow();
 const currentHour = new Date(now);
 currentHour.setMinutes(0, 0, 0);
 

@@ -1,4 +1,5 @@
 // Checks data that comes from outside (request bodies and query strings).
+import { getNow } from "./clock";
 import { MIN_PASSWORD_LENGTH } from "./config";
 import type { RoomFilters, ScheduleFilters } from "./database";
 import type {
@@ -322,7 +323,7 @@ function toNumber(value: unknown): unknown {
 }
 
 export function parseAt(query: Query): Validated<Date> {
-  if (query.at === undefined) return { status: "success", data: new Date() };
+  if (query.at === undefined) return { status: "success", data: getNow() };
   if (!isIsoDateTime(query.at)) {
     return { status: "error", message: `"at" ${checkIsoDateTime(query.at)}.` };
   }

@@ -1,6 +1,6 @@
 import type { BookingType, GroupPurpose, Role, RoomType } from "./types";
 
-export const PORT = 3001;
+export const PORT = Number(process.env.PORT ?? 3001);
 
 // "HH:mm" class times and opening hours are campus local time, wherever the server runs.
 export const CAMPUS_TIME_ZONE = "Europe/Sarajevo";

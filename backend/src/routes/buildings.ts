@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getNow } from "../clock";
 import { getBuildingById, getBuildings, getRooms } from "../database";
 import { validateId } from "../middleware";
 import { addStatusToRooms } from "../services/roomStatus";
@@ -21,7 +22,7 @@ router.get("/:id", validateId, async (req, res, next) => {
       return;
     }
     const rooms = await getRooms({ buildingId: building.id });
-    res.json({ ...building, rooms: await addStatusToRooms(rooms, new Date()) });
+    res.json({ ...building, rooms: await addStatusToRooms(rooms, getNow()) });
   } catch (error) {
     next(error);
   }

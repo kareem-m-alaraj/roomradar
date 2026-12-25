@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getNow } from "../clock";
 import {
   createReview,
   deleteReview,
@@ -49,7 +50,7 @@ router.post(
 
       // BR-V02: only after a past booking, and one review per account per room
       const bookings = await getBookingsByUser(user.id);
-      if (!hasPastBooking(bookings, room.id, new Date())) {
+      if (!hasPastBooking(bookings, room.id, getNow())) {
         res.status(403).json({ error: "You can only review a room after a booking there has ended." });
         return;
       }

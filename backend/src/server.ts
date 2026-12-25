@@ -30,6 +30,7 @@ app.use("/api", notesRouter);
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(PORT, (error) => {
+// Exported so the tests can read which free port they got and stop the server
+export const server = app.listen(PORT, (error) => {
   if (error) throw error;
 });

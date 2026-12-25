@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { NextFunction, Request, Response } from "express";
+import { getNow } from "../clock";
 import {
   createBooking,
   getBookingById,
@@ -52,7 +53,7 @@ router.post("/", async (req, res, next) => {
     const { currentPeriod } = await getSettings();
     const schedule = await getSchedule({ roomId: room.id, period: currentPeriod });
     const studentEmails = await findStudentEmails(booking.memberEmails ?? []);
-    const problem = checkBookingRequest(booking, room, user, studentEmails, schedule, new Date());
+    const problem = checkBookingRequest(booking, room, user, studentEmails, schedule, getNow());
     if (problem) {
       res.status(problem.status).json({ error: problem.message });
       return;
@@ -88,7 +89,7 @@ function changeStatus(
         res.status(403).json({ error: "This booking belongs to someone else." });
         return;
       }
-      const problem = checkRule(booking, new Date());
+      const problem = checkRule(booking, getNow());
       if (problem) {
         res.status(problem.status).json({ error: problem.message });
         return;

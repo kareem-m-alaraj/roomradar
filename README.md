@@ -38,7 +38,7 @@ Other commands:
 | Folder | Command | What it does |
 |---|---|---|
 | `backend` | `npm start` | Starts the API without watching for changes |
-| `backend` | `npm test` | Runs the automated tests in `backend/tests/` |
+| `backend` | `npm test` | Runs the API tests (see [Tests](#tests)) |
 | `backend`, `frontend` | `npm run typecheck` | Checks the types |
 | `frontend` | `npm run lint` | Checks the code for common mistakes |
 | `frontend` | `npm run build` | Builds the website into `dist/` |
@@ -48,6 +48,19 @@ The website sends its `/api` requests to the backend through the Vite proxy. The
 The mock data lives in memory, so every restart resets it and signs everyone out. Bookings that are "happening now" are created around the time the server starts and last about two hours. Restart the server to get fresh ones.
 
 Outside opening hours (08:00–20:00, Europe/Sarajevo) every room shows as closed. To see another moment, add a time in UTC: `/api/rooms?at=2026-12-28T10:00:00.000Z`.
+
+## Tests
+
+```bash
+cd backend
+npm test
+```
+
+The tests in `backend/tests/` send real requests to the API with `fetch` and check the answers, with one file per area: auth, clubs, rooms, bookings, schedule, reviews, notes and settings. `rules.test.ts` checks the exact limits of the booking rules, and `clock.test.ts` the test clock. They use Node's built-in test runner, so there is nothing extra to install.
+
+- Every test file starts its own server on a free port with fresh mock data. You can keep your development server running.
+- The tests pass at any time of day, because they set `TEST_NOW` to a Friday afternoon during opening hours. `TEST_NOW` freezes the clock of the API (`src/clock.ts`) and is only for tests. Without it, the API uses the real time.
+- To run one file: `npx tsx --test tests/bookings.test.ts`
 
 ## Demo accounts
 
@@ -86,6 +99,8 @@ frontend/
     ├── contexts/    signed-in user, theme and toast messages
     └── hooks/       useFetch, useAuth, useTheme, useToast, useLocalStorage
 
+backend/tests/       API tests, one file per area
+
 backend/src/
 ├── server.ts        creates the app and mounts the routes
 ├── routes/          one router per resource
@@ -94,6 +109,7 @@ backend/src/
 ├── validation.ts    checks request bodies and query strings
 ├── database.ts      the only file that reads and writes data
 ├── data/            mock data and the club directory
+├── clock.ts         the current time (tests can fix it)
 ├── config.ts        limits, opening hours and booking policy
 ├── utils.ts         date and time helpers
 └── types.ts         shared types
