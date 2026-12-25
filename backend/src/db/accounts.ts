@@ -58,6 +58,11 @@ export async function deleteSession(token: string): Promise<void> {
   db.prepare("DELETE FROM sessions WHERE token = ?").run(token);
 }
 
+// Signs the user out everywhere except where they are now
+export async function deleteOtherSessions(userId: number, currentToken: string): Promise<void> {
+  db.prepare("DELETE FROM sessions WHERE user_id = ? AND token <> ?").run(userId, currentToken);
+}
+
 // --- Clubs ---
 
 export async function getClubs(): Promise<Club[]> {
