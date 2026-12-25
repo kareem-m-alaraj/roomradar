@@ -91,11 +91,13 @@ export async function apiFetch<T>(
 
   try {
     const responseBody: unknown = res.status === HTTP_NO_CONTENT ? undefined : await res.json();
-    if (!res.ok) return { status: "error", message: getErrorMessage(responseBody) };
+    if (!res.ok) {
+      return { status: "error", message: getErrorMessage(responseBody), httpStatus: res.status };
+    }
     return { status: "success", data: responseBody as T };
   } catch {
     // The answer wasn't JSON, for example when the proxy can't reach the backend
-    return { status: "error", message: UNKNOWN_ERROR };
+    return { status: "error", message: UNKNOWN_ERROR, httpStatus: res.status };
   }
 }
 

@@ -41,7 +41,12 @@ router.patch("/password", authenticateUser, async (req, res, next) => {
       return;
     }
     const { currentPassword, newPassword } = passwords.data;
-    const wasChanged = await changePassword(getSignedInUser(req), currentPassword, newPassword);
+    const wasChanged = await changePassword(
+      getSignedInUser(req),
+      currentPassword,
+      newPassword,
+      getBearerToken(req),
+    );
     if (!wasChanged) {
       // Not 401: that always means "not signed in", and this user is
       res.status(400).json({ error: "The current password is wrong." });

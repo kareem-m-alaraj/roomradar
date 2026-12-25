@@ -14,6 +14,7 @@ import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import MyBookingsPage from "./pages/MyBookingsPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import ProfilePage from "./pages/ProfilePage";
 import RoomPage from "./pages/RoomPage";
 import SchedulePage from "./pages/SchedulePage";
 
@@ -31,6 +32,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="/schedule" element={<SchedulePage />} />
                 <Route path="/exams" element={<ExamsPage />} />
                 <Route path="/my-bookings" element={<RequireAuth><MyBookingsPage /></RequireAuth>} />
+                <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth role="admin"><AdminPage /></RequireAuth>} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="*" element={<NotFoundPage />} />

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import type { User } from "../types";
 import Button from "./Button";
+import ButtonLink from "./ButtonLink";
 import Icon from "./Icon";
 import styles from "./UserMenu.module.css";
 
@@ -62,9 +63,14 @@ export default function UserMenu({ user }: UserMenuProps) {
           <p className={styles.detail}>
             <span className={styles.role}>{user.role}</span> account
           </p>
-          <Button variant="secondary" isLoading={isSigningOut} onClick={handleSignOut}>
-            Sign out
-          </Button>
+          <div className={styles.actions}>
+            <ButtonLink to="/profile" variant="secondary" onClick={() => setIsOpen(false)}>
+              Profile
+            </ButtonLink>
+            <Button variant="secondary" isLoading={isSigningOut} onClick={handleSignOut}>
+              Sign out
+            </Button>
+          </div>
         </div>
       )}
     </div>

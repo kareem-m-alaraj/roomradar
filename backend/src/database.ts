@@ -111,6 +111,12 @@ export async function deleteSession(token: string): Promise<void> {
   sessions.delete(token);
 }
 
+export async function deleteOtherSessions(userId: number, currentToken: string): Promise<void> {
+  for (const [token, session] of sessions) {
+    if (session.userId === userId && token !== currentToken) sessions.delete(token);
+  }
+}
+
 // --- Clubs ---
 
 export async function getClubs(): Promise<Club[]> {

@@ -3,6 +3,7 @@ import { ADMIN_EMAILS, STUDENT_EMAIL_DOMAIN } from "../config";
 import {
   createAccount,
   createSession,
+  deleteOtherSessions,
   getAccountByEmail,
   getClubByEmail,
   getUserById,
@@ -54,15 +55,18 @@ export async function signIn(
   return { user: { ...profile, role }, token };
 }
 
-// Returns false when the current password is wrong
+// Returns false when the current password is wrong. A change signs the user out everywhere else,
+// so someone who knew the old password can't stay signed in.
 export async function changePassword(
   user: User,
   currentPassword: string,
   newPassword: string,
+  currentToken: string,
 ): Promise<boolean> {
   const account = await getAccountByEmail(user.email);
   if (!account || !(await verifyPassword(currentPassword, account.passwordHash))) return false;
   await updatePasswordHash(account.id, await hashPassword(newPassword));
+  await deleteOtherSessions(account.id, currentToken);
   return true;
 }
 

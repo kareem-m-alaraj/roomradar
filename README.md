@@ -38,6 +38,7 @@ Other commands:
 | Folder | Command | What it does |
 |---|---|---|
 | `backend` | `npm start` | Starts the API without watching for changes |
+| `backend` | `npm test` | Runs the automated tests in `backend/tests/` |
 | `backend`, `frontend` | `npm run typecheck` | Checks the types |
 | `frontend` | `npm run lint` | Checks the code for common mistakes |
 | `frontend` | `npm run build` | Builds the website into `dist/` |
@@ -60,7 +61,7 @@ The password is `CampusDemo2026` for every account.
 | `debateclub@student.ius.edu.ba` | Club | A club without bookings |
 | `admin@campus.example` | Admin | Managing rooms, schedule, notes, clubs and settings |
 
-Any signed-in user can change their password with `PATCH /api/auth/password`. When an admin adds a club that has no account yet, the response shows a temporary password once.
+Any signed-in user can change their password on the profile page, which signs them out on all other devices. When an admin adds a club that has no account yet, the response shows a temporary password once.
 
 These are made-up accounts for this demo. They are not connected to the university's real accounts.
 
@@ -68,7 +69,7 @@ These are made-up accounts for this demo. They are not connected to the universi
 curl -X POST http://localhost:3001/api/auth/login -H "Content-Type: application/json" -d '{"email":"student.one@student.ius.edu.ba","password":"CampusDemo2026"}'
 ```
 
-The response contains a `token`. Send it with other requests as `Authorization: Bearer <token>`. It works until you sign out with `POST /api/auth/logout` or the server restarts.
+The response contains a `token`. Send it with other requests as `Authorization: Bearer <token>`. It works until you sign out with `POST /api/auth/logout`, change the password on another device, or the server restarts.
 
 ## Project structure
 

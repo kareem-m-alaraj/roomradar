@@ -118,4 +118,4 @@ export type NewScheduleEntry = Omit<ScheduleEntry, "id">;
 // Front-end fetch result (discriminated union)
 export type FetchResult<T> =
   | { status: "success"; data: T }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; httpStatus?: number }; // no httpStatus when the server can't be reached
