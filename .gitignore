@@ -1,0 +1,10 @@
+CLAUDE.md
+CLAUDE.local.md
+BUSINESS_RULES.md
+API_CONTRACT.md
+COURSE_COVERAGE.md
+WORK_SPLIT.md
+.claude/
+.env
+node_modules/
+dist/

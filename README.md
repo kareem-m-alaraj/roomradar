@@ -1,0 +1,99 @@
+# Campus Space App
+
+Campus Space App helps students find a place to study when the library is full. It shows which classrooms are free right now or at a chosen time, and lets students book a seat or reserve a whole room for a group study session. Student clubs can book rooms for their meetings, and admins manage rooms, class schedules and exam periods. Built for the CS412 Web Application Development course.
+
+## Tech stack
+
+- **Frontend:** React, TypeScript, Vite, React Router, CSS Modules
+- **Backend:** Node.js, Express, TypeScript
+- **Data:** in-memory mock data for now (a SQLite database is planned)
+
+## Setup
+
+You need [Node.js](https://nodejs.org) 22.22 or newer.
+
+```bash
+cd backend
+npm install
+cd ../frontend
+npm install
+```
+
+## Run
+
+Start the backend and the frontend in two terminals, then open `http://localhost:5173`.
+
+```bash
+# Terminal 1
+cd backend
+npm run dev        # start the API and restart it on every save
+
+# Terminal 2
+cd frontend
+npm run dev        # start the website
+```
+
+Other commands:
+
+| Folder | Command | What it does |
+|---|---|---|
+| `backend` | `npm start` | Starts the API without watching for changes |
+| `backend`, `frontend` | `npm run typecheck` | Checks the types |
+| `frontend` | `npm run lint` | Checks the code for common mistakes |
+| `frontend` | `npm run build` | Builds the website into `dist/` |
+
+The website sends its `/api` requests to the backend through the Vite proxy. The API runs on `http://localhost:3001/api`. To check that it works, open `http://localhost:3001/api/rooms`.
+
+The mock data lives in memory, so every restart resets it and signs everyone out. Bookings that are "happening now" are created around the time the server starts and last about two hours. Restart the server to get fresh ones.
+
+Outside opening hours (08:00–20:00, Europe/Sarajevo) every room shows as closed. To see another moment, add a time in UTC: `/api/rooms?at=2026-12-28T10:00:00.000Z`.
+
+## Demo accounts
+
+The password is `CampusDemo2026` for every account.
+
+| Email | Role | Good for trying |
+|---|---|---|
+| `student.one@student.ius.edu.ba` | Student | Booking a seat or a group study room |
+| `student.two@student.ius.edu.ba` | Student | Check-in (open for 15 minutes after the server starts), and the limit of two active bookings |
+| `iec@student.ius.edu.ba` | Club | Booking a room for a club meeting (has one running at start) |
+| `debateclub@student.ius.edu.ba` | Club | A club without bookings |
+| `admin@campus.example` | Admin | Managing rooms, schedule, notes, clubs and settings |
+
+Any signed-in user can change their password with `PATCH /api/auth/password`. When an admin adds a club that has no account yet, the response shows a temporary password once.
+
+These are made-up accounts for this demo. They are not connected to the university's real accounts.
+
+```bash
+curl -X POST http://localhost:3001/api/auth/login -H "Content-Type: application/json" -d '{"email":"student.one@student.ius.edu.ba","password":"CampusDemo2026"}'
+```
+
+The response contains a `token`. Send it with other requests as `Authorization: Bearer <token>`. It works until you sign out with `POST /api/auth/logout` or the server restarts.
+
+## Project structure
+
+```
+frontend/
+├── public/fonts/    Archivo and Public Sans with their licenses (OFL)
+└── src/
+    ├── main.tsx     providers and routes
+    ├── App.tsx      layout around every page
+    ├── index.css    fonts, design tokens and base styles
+    ├── api.ts       one typed function per API endpoint
+    ├── pages/       one component per route
+    ├── components/  shared components, each with its own CSS Module
+    ├── contexts/    signed-in user, theme and toast messages
+    └── hooks/       useFetch, useAuth, useTheme, useToast, useLocalStorage
+
+backend/src/
+├── server.ts        creates the app and mounts the routes
+├── routes/          one router per resource
+├── services/        business rules and room status calculation
+├── middleware.ts    logging, sign-in, roles, error handling
+├── validation.ts    checks request bodies and query strings
+├── database.ts      the only file that reads and writes data
+├── data/            mock data and the club directory
+├── config.ts        limits, opening hours and booking policy
+├── utils.ts         date and time helpers
+└── types.ts         shared types
+```
