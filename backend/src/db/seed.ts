@@ -1,4 +1,5 @@
-// Fills an empty database with the campus, the Fall 2026 timetable, the clubs and the demo accounts.
+// Fills an empty database with the campus, the Fall 2026 timetable, the clubs, the demo accounts
+// and made-up bookings and reviews.
 // Run it from the backend folder: npx tsx src/db/seed.ts
 import { campusBuildings, campusRooms } from "../data/campusRooms";
 import { clubDirectory } from "../data/clubs";
@@ -7,11 +8,19 @@ import type { ScheduleSeed } from "../data/fallSchedule";
 import { fallTutorials } from "../data/fallTutorials";
 import { accounts } from "../data/mockData";
 import { db } from "./connection";
+import { insertSampleBookings, insertSampleReviews } from "./sampleBookings";
 
 type CountRow = { count: number };
 
 // The table names can't be a "?", so only these fixed names are allowed in the SQL text
-type SeedTable = "buildings" | "rooms" | "schedule_entries" | "clubs" | "users";
+type SeedTable =
+  | "buildings"
+  | "rooms"
+  | "schedule_entries"
+  | "clubs"
+  | "users"
+  | "bookings"
+  | "reviews";
 
 function countRows(table: SeedTable): number {
   const row = db.prepare<[], CountRow>(`SELECT COUNT(*) AS count FROM ${table}`).get();
@@ -106,6 +115,9 @@ const seedDatabase = db.transaction(() => {
   seedIfEmpty("schedule_entries", insertSchedule);
   seedIfEmpty("clubs", insertClubs);
   seedIfEmpty("users", insertDemoAccounts);
+  // The booking rules need rooms, classes and accounts, so these come last
+  seedIfEmpty("bookings", () => insertSampleBookings(new Date()));
+  seedIfEmpty("reviews", insertSampleReviews);
 });
 
 function countEntries(kind: ScheduleSeed["kind"]): number {
@@ -123,4 +135,6 @@ console.table({
   tutorials: countEntries("tutorial"),
   clubs: countRows("clubs"),
   accounts: countRows("users"),
+  bookings: countRows("bookings"),
+  reviews: countRows("reviews"),
 });
