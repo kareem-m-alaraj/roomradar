@@ -1,3 +1,4 @@
+import { getNow } from "../clock";
 import { getUpToDateStatus } from "../services/bookingRules";
 import type { RuleError } from "../services/bookingRules";
 import type {
@@ -117,7 +118,7 @@ function saveStatus(id: number, status: BookingStatus): void {
 
 // Runs before every read, so missed check-ins are released without a background job
 const refreshBookingStatuses = db.transaction(() => {
-  const now = new Date();
+  const now = getNow();
   for (const booking of findBookings()) {
     const status = getUpToDateStatus(booking, now);
     if (status !== booking.status) saveStatus(booking.id, status);
@@ -164,7 +165,7 @@ function insertBooking(userId: number, newBooking: NewBooking): number {
       newBooking.purpose ?? null,
       newBooking.start,
       newBooking.end,
-      new Date().toISOString(),
+      getNow().toISOString(),
     );
   const bookingId = Number(result.lastInsertRowid);
 

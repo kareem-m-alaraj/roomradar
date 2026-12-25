@@ -1,6 +1,7 @@
 // Fills an empty database with the campus, the Fall 2026 timetable, the clubs, the demo accounts
 // and made-up bookings and reviews.
 // Run it from the backend folder: npx tsx src/db/seed.ts
+import { getNow } from "../clock";
 import { campusBuildings, campusRooms } from "../data/campusRooms";
 import { clubDirectory } from "../data/clubs";
 import { fallSchedule } from "../data/fallSchedule";
@@ -116,7 +117,7 @@ const seedDatabase = db.transaction(() => {
   seedIfEmpty("clubs", insertClubs);
   seedIfEmpty("users", insertDemoAccounts);
   // The booking rules need rooms, classes and accounts, so these come last
-  seedIfEmpty("bookings", () => insertSampleBookings(new Date()));
+  seedIfEmpty("bookings", () => insertSampleBookings(getNow()));
   seedIfEmpty("reviews", insertSampleReviews);
 });
 
