@@ -8,3 +8,4 @@ WORK_SPLIT.md
 .env
 node_modules/
 dist/
+backend/roomradar.db*
