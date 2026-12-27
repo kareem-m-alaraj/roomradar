@@ -1,39 +1,25 @@
-/* The grid stays in place while the page scrolls over it */
+/* The radar stays in place while the page scrolls over it */
 .radar {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background-image:
-    linear-gradient(var(--color-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
-  background-position: center;
-  background-size: 3rem 3rem;
 }
 
-/* The round screen: rings, and two lines that cross in the middle */
+/* The round screen. Its middle is the top right corner, so only a quarter of it is on the page. */
 .scope {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(110vw, 110vh);
+  top: 0;
+  left: 100%;
+  width: max(130vw, 175vh);
   aspect-ratio: 1;
   border-radius: 50%;
-  background-image:
-    linear-gradient(var(--color-radar-line), var(--color-radar-line)),
-    linear-gradient(var(--color-radar-line), var(--color-radar-line)),
-    repeating-radial-gradient(
-      circle closest-side,
-      transparent 0 calc(20% - 1.5px),
-      var(--color-radar-line) calc(20% - 0.5px) 20%
-    );
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size:
-    100% 1px,
-    1px 100%,
-    100% 100%;
+  background-image: repeating-radial-gradient(
+    circle closest-side,
+    transparent 0 calc(16.66% - 1.5px),
+    var(--color-radar-line) calc(16.66% - 0.5px) 16.66%
+  );
   transform: translate(-50%, -50%);
 }
 
@@ -47,15 +33,43 @@
   border-top-left-radius: 100%;
   background-image: conic-gradient(
     from 270deg at 100% 100%,
-    transparent,
+    transparent 30deg,
     var(--color-radar-sweep) 90deg
   );
-  transform-origin: 100% 100%; /* turns around the middle of the screen */
-  animation: radar-sweep 12s linear infinite;
+  transform: rotate(235deg); /* where the beam rests for people who don't want motion */
+  transform-origin: 100% 100%;
+  animation: radar-sweep var(--sweep-time) linear infinite;
 }
 
+.dot {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  opacity: 0.2;
+  animation: radar-dot var(--sweep-time) linear infinite;
+}
+
+/* It starts pointing down and ends pointing up. Both are outside the page, so the restart is hidden. */
 @keyframes radar-sweep {
+  from {
+    transform: rotate(180deg);
+  }
   to {
-    transform: rotate(1turn);
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radar-dot {
+  from {
+    opacity: 0.9;
+    transform: scale(1.5);
+  }
+  30%,
+  to {
+    opacity: 0.2;
+    transform: none;
   }
 }
