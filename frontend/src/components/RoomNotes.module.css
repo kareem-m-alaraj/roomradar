@@ -1,0 +1,20 @@
+.empty {
+  color: var(--color-muted);
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes p {
+  overflow-wrap: anywhere;
+}
+
+.day {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
