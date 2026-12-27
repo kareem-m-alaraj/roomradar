@@ -30,11 +30,11 @@ export default function Navbar() {
         <Link
           to="/"
           className={styles.logo}
-          aria-label="Campus Space, home"
+          aria-label="RoomRadar, home"
           onClick={() => setIsMenuOpen(false)}
         >
           <img src="/favicon.svg" alt="" width="32" height="32" />
-          <span className={styles.logoText}>Campus Space</span>
+          <span className={styles.logoText}>RoomRadar</span>
         </Link>
 
         <nav

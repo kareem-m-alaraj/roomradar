@@ -1,6 +1,6 @@
-# Campus Space App
+# RoomRadar
 
-Campus Space App helps students find a place to study when the library is full. It shows which classrooms are free right now or at a chosen time, and lets students book a seat or reserve a whole room for a group study session. Student clubs can book rooms for their meetings, and admins manage rooms, class schedules and exam periods. Built for the CS412 Web Application Development course.
+RoomRadar helps students find a place to study when the library is full. It shows which classrooms are free right now or at a chosen time, and lets students book a seat or reserve a whole room for a group study session. Student clubs can book rooms for their meetings, and admins manage rooms, class schedules and exam periods. Built for the CS412 Web Application Development course.
 
 ## Tech stack
 
