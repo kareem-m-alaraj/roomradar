@@ -1,0 +1,55 @@
+.reviews {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.signIn {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.list > li:last-child {
+  padding-bottom: 0;
+}
+
+.reviewHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.author {
+  font-size: var(--text-md);
+}
+
+.comment {
+  margin: var(--space-2) 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
