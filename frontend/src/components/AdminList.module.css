@@ -1,0 +1,19 @@
+.card {
+  padding-block: var(--space-2);
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.empty {
+  padding: var(--space-4) 0;
+  color: var(--color-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

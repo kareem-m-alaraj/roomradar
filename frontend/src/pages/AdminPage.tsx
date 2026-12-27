@@ -1,5 +1,12 @@
-import EmptyState from "../components/EmptyState";
+import AdminRooms from "../components/AdminRooms";
+import styles from "./AdminPage.module.css";
 
+// Only admins get here: main.tsx wraps the page in RequireAuth (BR-U03)
 export default function AdminPage() {
-  return <EmptyState icon="lock" title="Admin" message="Rooms, schedule and clubs will be managed here." />;
+  return (
+    <div className={styles.page}>
+      <h1>Admin</h1>
+      <AdminRooms />
+    </div>
+  );
 }
