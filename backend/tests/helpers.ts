@@ -17,10 +17,14 @@ export const ADMIN = "admin@campus.example";
 
 // Set before the server is imported. Port 0 means "any free port", so a running
 // development server is never touched. Node runs every test file in its own process,
-// so each file gets its own server with fresh mock data.
+// so each file gets its own server and its own database in memory, filled with the mock data.
 process.env.TEST_NOW = NOW;
 process.env.PORT = "0";
+process.env.DB_FILE = ":memory:";
 mock.method(console, "log", () => {}); // the request log would hide the test results
+
+const { insertMockData } = await import("./mockDatabase");
+insertMockData();
 
 const { server } = await import("../src/server");
 if (!server.listening) await new Promise((resolve) => server.once("listening", resolve));
