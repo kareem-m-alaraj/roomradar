@@ -1,0 +1,14 @@
+.timetable {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.count {
+  min-height: 1.55em; /* one line, so the table doesn't jump when the number appears */
+  color: var(--color-muted);
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-4);
+}
