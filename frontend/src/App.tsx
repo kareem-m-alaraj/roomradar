@@ -2,8 +2,10 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { useLocation } from "react-router";
 import styles from "./App.module.css";
+import CheckInBanner from "./components/CheckInBanner";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
+import MyBookingsProvider from "./contexts/MyBookingsContext";
 
 type AppProps = {
   children: ReactNode; // the page for the current route
@@ -23,10 +25,13 @@ export default function App({ children }: AppProps) {
         Skip to the content
       </a>
       <Navbar />
-      {/* The key makes React replace the element on every page, which plays the entry animation */}
-      <main key={pathname} id="main-content" tabIndex={-1} className={styles.main}>
-        {children}
-      </main>
+      <MyBookingsProvider>
+        <CheckInBanner />
+        {/* The key makes React replace the element on every page, which plays the entry animation */}
+        <main key={pathname} id="main-content" tabIndex={-1} className={styles.main}>
+          {children}
+        </main>
+      </MyBookingsProvider>
       <Footer />
     </div>
   );

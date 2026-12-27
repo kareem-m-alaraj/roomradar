@@ -6,7 +6,7 @@ Campus Space App helps students find a place to study when the library is full. 
 
 - **Frontend:** React, TypeScript, Vite, React Router, CSS Modules
 - **Backend:** Node.js, Express, TypeScript
-- **Data:** in-memory mock data for now (a SQLite database is planned)
+- **Database:** SQLite with better-sqlite3
 
 ## Setup
 
@@ -15,6 +15,7 @@ You need [Node.js](https://nodejs.org) 22.22 or newer.
 ```bash
 cd backend
 npm install
+npx tsx src/db/seed.ts   # create the database and fill it, only needed once
 cd ../frontend
 npm install
 ```
@@ -45,9 +46,9 @@ Other commands:
 
 The website sends its `/api` requests to the backend through the Vite proxy. The API runs on `http://localhost:3001/api`. To check that it works, open `http://localhost:3001/api/rooms`.
 
-The mock data lives in memory, so every restart resets it and signs everyone out. Bookings that are "happening now" are created around the time the server starts and last about two hours. Restart the server to get fresh ones.
+The data is saved in `backend/roomradar.db`, so it is still there after a restart. The seed script adds the campus rooms, the Fall 2026 timetable, the clubs, the demo accounts and sample bookings. It only fills empty tables, so running it again changes nothing. To start again with fresh data, stop the backend, delete `backend/roomradar.db` and run the seed script again.
 
-Outside opening hours (08:00–20:00, Europe/Sarajevo) every room shows as closed. To see another moment, add a time in UTC: `/api/rooms?at=2026-12-28T10:00:00.000Z`.
+Outside opening hours (08:00–20:00, Europe/Sarajevo) every room shows as closed. To see another moment, choose a day and time on the home page, or add a time in UTC to the API address: `/api/rooms?at=2026-12-28T10:00:00.000Z`.
 
 ## Tests
 
@@ -58,7 +59,7 @@ npm test
 
 The tests in `backend/tests/` send real requests to the API with `fetch` and check the answers, with one file per area: auth, clubs, rooms, bookings, schedule, reviews, notes and settings. `rules.test.ts` checks the exact limits of the booking rules, and `clock.test.ts` the test clock. They use Node's built-in test runner, so there is nothing extra to install.
 
-- Every test file starts its own server on a free port with fresh mock data. You can keep your development server running.
+- Every test file starts its own server on a free port, with its own database in memory filled with sample data. You can keep your development server running, and `roomradar.db` is never touched.
 - The tests pass at any time of day, because they set `TEST_NOW` to a Friday afternoon during opening hours. `TEST_NOW` freezes the clock of the API (`src/clock.ts`) and is only for tests. Without it, the API uses the real time.
 - To run one file: `npx tsx --test tests/bookings.test.ts`
 
@@ -69,8 +70,8 @@ The password is `CampusDemo2026` for every account.
 | Email | Role | Good for trying |
 |---|---|---|
 | `student.one@student.ius.edu.ba` | Student | Booking a seat or a group study room |
-| `student.two@student.ius.edu.ba` | Student | Check-in (open for 15 minutes after the server starts), and the limit of two active bookings |
-| `iec@student.ius.edu.ba` | Club | Booking a room for a club meeting (has one running at start) |
+| `student.two@student.ius.edu.ba` | Student | The limit of two active bookings |
+| `iec@student.ius.edu.ba` | Club | Booking a room for a club meeting (already has one coming up) |
 | `debateclub@student.ius.edu.ba` | Club | A club without bookings |
 | `admin@campus.example` | Admin | Managing rooms, schedule, notes, clubs and settings |
 
@@ -82,7 +83,7 @@ These are made-up accounts for this demo. They are not connected to the universi
 curl -X POST http://localhost:3001/api/auth/login -H "Content-Type: application/json" -d '{"email":"student.one@student.ius.edu.ba","password":"CampusDemo2026"}'
 ```
 
-The response contains a `token`. Send it with other requests as `Authorization: Bearer <token>`. It works until you sign out with `POST /api/auth/logout`, change the password on another device, or the server restarts.
+The response contains a `token`. Send it with other requests as `Authorization: Bearer <token>`. It works until you sign out with `POST /api/auth/logout` or change the password on another device.
 
 ## Project structure
 
@@ -96,8 +97,9 @@ frontend/
     ├── api.ts       one typed function per API endpoint
     ├── pages/       one component per route
     ├── components/  shared components, each with its own CSS Module
-    ├── contexts/    signed-in user, theme and toast messages
-    └── hooks/       useFetch, useAuth, useTheme, useToast, useLocalStorage
+    ├── campus/      the 3D campus: room places, buildings, plaza and camera (Three.js)
+    ├── contexts/    signed-in user, their bookings, theme and toast messages
+    └── hooks/       useFetch, useAuth, useTheme, useToast, useLocalStorage, useChosenTime, useMyBookings, useCountdown
 
 backend/tests/       API tests, one file per area
 
@@ -107,8 +109,9 @@ backend/src/
 ├── services/        business rules and room status calculation
 ├── middleware.ts    logging, sign-in, roles, error handling
 ├── validation.ts    checks request bodies and query strings
-├── database.ts      the only file that reads and writes data
-├── data/            mock data and the club directory
+├── database.ts      gives the rest of the app its data functions
+├── db/              the SQL: tables, queries and the seed script
+├── data/            campus rooms, timetable, clubs and demo accounts for the seed script
 ├── clock.ts         the current time (tests can fix it)
 ├── config.ts        limits, opening hours and booking policy
 ├── utils.ts         date and time helpers

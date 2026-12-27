@@ -1,16 +1,25 @@
 import { useEffect } from "react";
 import { getRooms, getRoomStatuses } from "../api";
 import type { RoomStatusUpdate } from "../api";
+import { describeCampusTime, toUtc } from "../campusTime";
+import Button from "../components/Button";
+import CampusMap from "../components/CampusMap";
 import Card from "../components/Card";
 import EmptyState from "../components/EmptyState";
 import ErrorMessage from "../components/ErrorMessage";
+import FilterPanel from "../components/FilterPanel";
 import RoomCard from "../components/RoomCard";
 import Skeleton from "../components/Skeleton";
-import { STATUS_POLL_SECONDS } from "../config";
+import TimePicker from "../components/TimePicker";
+import { CLOSING_HOUR, OPENING_HOUR, STATUS_POLL_SECONDS } from "../config";
+import { useChosenTime } from "../hooks/useChosenTime";
 import { useFetch } from "../hooks/useFetch";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import { filterRooms, isAvailable, NO_FILTERS, sortRooms } from "../roomFilters";
 import type { RoomWithStatus } from "../types";
 import styles from "./HomePage.module.css";
 
+const FILTERS_KEY = "campus-space-filters";
 const SKELETON_IDS = [1, 2, 3, 4, 5, 6];
 
 // Puts the newest statuses into the rooms that were loaded once at the start
@@ -22,11 +31,14 @@ function applyStatuses(rooms: RoomWithStatus[], updates: RoomStatusUpdate[]): Ro
   });
 }
 
-// Temporary home page: a simple list until the campus map is ready
+// The campus map, and below it the same rooms as a list
 export default function HomePage() {
-  const roomsRequest = useFetch(() => getRooms(), []);
-  const statusRequest = useFetch(() => getRoomStatuses(), []);
+  const { chosenTime, setChosenTime, search } = useChosenTime();
+  const at = chosenTime ? toUtc(chosenTime) : undefined;
+  const roomsRequest = useFetch(() => getRooms({ at }), [at]);
+  const statusRequest = useFetch(() => getRoomStatuses(at), [at]);
   const { reload: reloadStatuses } = statusRequest;
+  const [filters, setFilters] = useLocalStorage(FILTERS_KEY, NO_FILTERS); // kept for the next visit
 
   // BR-N01: the statuses stay up to date without refreshing the page
   useEffect(() => {
@@ -35,20 +47,39 @@ export default function HomePage() {
   }, [reloadStatuses]);
 
   const rooms = applyStatuses(roomsRequest.data ?? [], statusRequest.data ?? []);
-  const availableCount = rooms.filter(
-    (room) => room.status === "free" || room.status === "filling",
-  ).length;
+  const matchingRooms = sortRooms(filterRooms(rooms, filters), filters.sortBy);
+  const availableCount = rooms.filter(isAvailable).length;
+
+  function getSummary(): string {
+    if (!roomsRequest.data) return "See which rooms are free before you walk there.";
+    if (chosenTime) {
+      return `${availableCount} of ${rooms.length} rooms are available on ${describeCampusTime(chosenTime)}.`;
+    }
+    if (rooms.length > 0 && rooms.every((room) => room.status === "closed")) {
+      return `The campus is closed now. Rooms are open from ${OPENING_HOUR}:00 to ${CLOSING_HOUR}:00, so choose a time to see which ones are free.`;
+    }
+    return `${availableCount} of ${rooms.length} rooms are available right now.`;
+  }
 
   function renderRooms() {
     if (roomsRequest.data) {
       if (rooms.length === 0) {
         return <EmptyState title="No rooms yet" message="Rooms appear here once an admin adds them." />;
       }
+      if (matchingRooms.length === 0) {
+        return (
+          <EmptyState title="No rooms match" message="Try another time, or fewer filters.">
+            <Button onClick={() => setFilters({ ...NO_FILTERS, sortBy: filters.sortBy })}>
+              Clear filters
+            </Button>
+          </EmptyState>
+        );
+      }
       return (
         <ul className={styles.rooms}>
-          {rooms.map((room) => (
+          {matchingRooms.map((room) => (
             <li key={room.id}>
-              <RoomCard room={room} />
+              <RoomCard room={room} search={search} />
             </li>
           ))}
         </ul>
@@ -75,11 +106,10 @@ export default function HomePage() {
     <>
       <header className={styles.hero}>
         <h1>Find a free room to study</h1>
-        <p className={styles.summary}>
-          {roomsRequest.data
-            ? `${availableCount} of ${rooms.length} rooms are available right now.`
-            : "See which rooms are free before you walk there."}
+        <p className={styles.summary} aria-live="polite">
+          {getSummary()}
         </p>
+        <TimePicker value={chosenTime} onChange={setChosenTime} />
       </header>
       {roomsRequest.data && statusRequest.error && (
         <div className={styles.notice}>
@@ -88,6 +118,17 @@ export default function HomePage() {
             onRetry={reloadStatuses}
           />
         </div>
+      )}
+      {roomsRequest.data && (
+        <>
+          <FilterPanel
+            rooms={rooms}
+            matchCount={matchingRooms.length}
+            value={filters}
+            onChange={setFilters}
+          />
+          <CampusMap rooms={rooms} matchingRooms={matchingRooms} search={search} />
+        </>
       )}
       {renderRooms()}
     </>

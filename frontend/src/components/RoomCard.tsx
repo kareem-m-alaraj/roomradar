@@ -1,21 +1,17 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
-import type { RoomType, RoomWithStatus } from "../types";
+import { ROOM_TYPE_LABELS } from "../roomLabels";
+import type { RoomWithStatus } from "../types";
 import Badge from "./Badge";
 import Card from "./Card";
 import styles from "./RoomCard.module.css";
 
 type RoomCardProps = {
   room: RoomWithStatus;
+  search?: string; // added to the link, so the room page shows the same chosen time
 };
 
-const ROOM_TYPE_LABELS: Record<RoomType, string> = {
-  "classroom": "Classroom",
-  "computer-lab": "Computer lab",
-  "amphitheatre": "Amphitheatre",
-};
-
-export default function RoomCard({ room }: RoomCardProps) {
+export default function RoomCard({ room, search = "" }: RoomCardProps) {
   const fillStyle: CSSProperties = {
     transform: `scaleX(${Math.min(room.occupancy / room.capacity, 1)})`,
     backgroundColor: `var(--status-${room.status})`,
@@ -25,7 +21,7 @@ export default function RoomCard({ room }: RoomCardProps) {
     <Card isInteractive className={styles.roomCard}>
       <div className={styles.header}>
         <h2 className={styles.name}>
-          <Link to={`/rooms/${room.id}`} className={styles.link}>
+          <Link to={`/rooms/${room.id}${search}`} className={styles.link}>
             {room.name}
           </Link>
         </h2>

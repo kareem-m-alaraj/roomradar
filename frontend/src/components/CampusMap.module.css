@@ -1,0 +1,188 @@
+.campusMap {
+  margin-bottom: var(--space-8);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.stage {
+  position: relative;
+  height: clamp(20rem, 62vh, 38rem);
+  overflow: hidden;
+  background-color: var(--color-subtle);
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* The layer lets clicks through to the map, only the labels catch them */
+.labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The 3D code moves the labels, so they stay hidden until they have a place */
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  visibility: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.label:hover {
+  border-color: var(--color-accent);
+  background-color: var(--color-subtle);
+}
+
+.label[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.plainLabel {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.buildingLabel {
+  gap: 0;
+  padding: var(--space-2) var(--space-4);
+  border-color: transparent;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 400;
+}
+
+.buildingLabel strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+}
+
+.buildingLabel:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.zoom {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 2;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.zoom button {
+  width: var(--control-height);
+  padding: 0;
+  font-size: var(--text-lg);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+}
+
+.floors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.floors button {
+  min-width: var(--control-height);
+}
+
+.place {
+  margin-left: auto;
+  font-size: var(--text-lg);
+}
+
+.selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  min-height: var(--control-height);
+}
+
+.selectedRoom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.selection a {
+  margin-left: auto;
+}
+
+.hint {
+  color: var(--color-muted);
+}
+
+@media (max-width: 40rem) {
+  .stage {
+    height: 23rem;
+  }
+
+  .label {
+    gap: 0;
+    padding: 0 var(--space-1);
+  }
+
+  .buildingLabel {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .floors button {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .place {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .selection a {
+    width: 100%;
+    margin-left: 0;
+  }
+}

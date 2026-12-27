@@ -1,0 +1,38 @@
+/* Stays below the navigation bar while the page scrolls */
+.banner {
+  position: sticky;
+  top: 3.75rem;
+  z-index: 9;
+  border-bottom: 1px solid var(--color-accent);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-md);
+  animation: slide-in var(--transition-normal);
+}
+
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+.message {
+  flex: 1 1 14rem;
+}
+
+.countdown {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
