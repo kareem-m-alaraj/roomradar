@@ -1,6 +1,6 @@
 // One building: the floors around the atrium, the rooms inside and the facade around them.
 import * as THREE from "three";
-import { FLOORS, placedRooms } from "./campusData";
+import { FLOORS, hasRoofInFront, placedRooms } from "./campusData";
 import type { BuildingCode, PlacedRoom } from "./campusData";
 import { createFacade } from "./facade";
 import {
@@ -11,6 +11,7 @@ import {
   getRoomPlan,
   HALF_WIDTH,
   LOWER_FRONT,
+  ROOF_BACK,
   UPPER_FRONT,
 } from "./floorPlan";
 import type { RoomPlan, Side } from "./floorPlan";
@@ -201,7 +202,7 @@ function addRoomWalls(boxes: BoxList, plan: RoomPlan, floor: number, color: numb
       addPiece(start, end);
       continue;
     }
-    const doorStart = start + 0.6;
+    const doorStart = plan.isDoorAtEnd ? end - 0.6 - DOOR_WIDTH : start + 0.6;
     addPiece(start, doorStart);
     addPiece(doorStart + DOOR_WIDTH, end);
     const inwards = side === "front" || side === "right" ? -1 : 1;
@@ -248,6 +249,24 @@ function addStairsAndLift(boxes: BoxList, side: 1 | -1, floor: number) {
   }
 }
 
+// The open roof in front of the top floors of A, with a glass wall between it and the corridor
+function addRoofTerrace(boxes: BoxList, floor: number) {
+  const floorTop = floor * FLOOR_HEIGHT;
+  boxes.addBetween(-EDGE, EDGE, floorTop + 0.01, floorTop + 0.05, ROOF_BACK, UPPER_FRONT, PAINT.roof);
+  for (const side of [-1, 1]) {
+    const x = side * (HALF_WIDTH - 0.15);
+    boxes.add(0.3, 0.8, UPPER_FRONT - ROOF_BACK, x, floorTop + 0.4, (ROOF_BACK + UPPER_FRONT) / 2, PAINT.cream);
+  }
+  const corridorEnds = floor === 2 ? [[-16, -8.4], [8.4, 16]] : [[-16, 16]];
+  for (const [x0, x1] of corridorEnds) {
+    addInnerWall(
+      boxes,
+      { x0, x1, z0: ROOF_BACK, z1: ROOF_BACK },
+      { floorTop, isOutside: true, color: PAINT.cream.color },
+    );
+  }
+}
+
 function createInterior(building: BuildingCode, floor: number): Interior {
   const group = new THREE.Group();
   const boxes = new BoxList();
@@ -265,8 +284,9 @@ function createInterior(building: BuildingCode, floor: number): Interior {
   }
   addStairsAndLift(boxes, -1, floor);
   addStairsAndLift(boxes, 1, floor);
-  if (floor === 1) { // the floor of the front rooms, under the edge of the glass canopy
-    for (const [x0, x1] of [[-7.9, -5], [5, 7.9]]) {
+  if (hasRoofInFront(building, floor)) addRoofTerrace(boxes, floor);
+  if (building === "B" && floor === 1) { // two front rooms reach under the edge of the glass canopy
+    for (const [x0, x1] of [[-7.9, -4.5], [4.5, 7.9]]) {
       boxes.addBetween(x0, x1, FLOOR_HEIGHT - 0.3, FLOOR_HEIGHT, LOWER_FRONT - 0.1, getFrontWall(1), PAINT.slab);
     }
   }
