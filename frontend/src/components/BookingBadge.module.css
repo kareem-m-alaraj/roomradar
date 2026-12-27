@@ -1,0 +1,27 @@
+.badge {
+  --badge-color: var(--color-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--badge-color) 35%, transparent);
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--badge-color) 7%, var(--color-card));
+  color: var(--badge-color);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.active {
+  --badge-color: var(--color-text);
+}
+
+.checked-in {
+  --badge-color: var(--color-success);
+}
+
+.no-show {
+  --badge-color: var(--color-danger);
+}
