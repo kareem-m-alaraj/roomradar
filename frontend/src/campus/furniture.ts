@@ -19,6 +19,9 @@ const BOOKS = [0xb5383a, 0x2f6fb0, 0xe0a63a, 0x3d8a5a, 0x7a4b9c, 0xd9d3c4, 0x344
 const POSTERS = [0xe9c46a, 0x2a9d8f, 0xe76f51, 0x457b9d].map(matte);
 
 const NARROW_ROOM_DEPTH = 5;
+const OFFICE_WIDTH = 3.4;
+const CORRIDOR_WIDTH = 1.6;
+const ROW_CORRIDOR_WIDTH = 2.4;
 
 // `facing` 1 looks towards the back wall, where the board is; -1 looks the other way
 type Facing = 1 | -1;
@@ -240,6 +243,51 @@ function furnishOffice(room: Furnisher) {
   room.put(0.7, 0.7, 0.7, plan.x1 - 0.7, plan.z1 - 0.7, PAINT.leaf, 0.5);
 }
 
+// One row of small offices along the front windows, with a corridor behind them
+function furnishOfficeRow(room: Furnisher) {
+  const { plan, width } = room;
+  const count = Math.round(width / OFFICE_WIDTH);
+  const officeWidth = width / count;
+  const wallZ = plan.z0 + ROW_CORRIDOR_WIDTH;
+  const officeDepth = plan.z1 - wallZ;
+  const z = wallZ + officeDepth / 2;
+  for (let index = 0; index < count; index++) {
+    const x = plan.x0 + officeWidth * (index + 0.5);
+    if (index > 0) room.put(0.1, 1.5, officeDepth, x - officeWidth / 2, z, PAINT.white);
+    room.put(officeWidth - 1, 1.5, 0.1, x + 0.5, wallZ, PAINT.white);
+    room.table(1.5, 0.7, x, z, DESK);
+    room.computer(x, z);
+    room.chair(x, z + 0.75, BLACK);
+  }
+}
+
+// Small offices on both sides of a corridor. The one behind the entrance stays empty.
+function furnishOfficeWing(room: Furnisher) {
+  const { plan, centerZ, width, depth } = room;
+  if (plan.doorSide === "left" || plan.doorSide === "right") {
+    furnishOfficeRow(room);
+    return;
+  }
+  const count = Math.round(width / OFFICE_WIDTH);
+  const officeWidth = width / count;
+  const officeDepth = (depth - CORRIDOR_WIDTH) / 2;
+  const entranceSide = plan.doorSide === "back" ? -1 : 1;
+  const entranceIndex = plan.isDoorAtEnd ? count - 1 : 0;
+  for (const side of [-1, 1]) {
+    const z = centerZ + side * (CORRIDOR_WIDTH / 2 + officeDepth / 2);
+    const corridorWallZ = centerZ + side * (CORRIDOR_WIDTH / 2);
+    for (let index = 0; index < count; index++) {
+      const x = plan.x0 + officeWidth * (index + 0.5);
+      if (index > 0) room.put(0.1, 1.5, officeDepth, x - officeWidth / 2, z, PAINT.white);
+      if (side === entranceSide && index === entranceIndex) continue;
+      room.put(officeWidth - 1, 1.5, 0.1, x + 0.5, corridorWallZ, PAINT.white);
+      room.table(1.5, 0.7, x, z, DESK);
+      room.computer(x, z);
+      room.chair(x, z + side * 0.75, BLACK, side === 1 ? 1 : -1);
+    }
+  }
+}
+
 const FURNISH: Record<Furniture, (room: Furnisher) => void> = {
   classroom: furnishClassroom,
   computers: furnishComputerLab,
@@ -250,6 +298,7 @@ const FURNISH: Record<Furniture, (room: Furnisher) => void> = {
   court: furnishCourt,
   fitness: furnishFitnessRoom,
   office: furnishOffice,
+  "office-wing": furnishOfficeWing,
 };
 
 export function furnishRoom(boxes: BoxList, furniture: Furniture, plan: RoomPlan, floorTop: number) {

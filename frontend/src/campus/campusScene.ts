@@ -27,6 +27,8 @@ export type CampusScene = {
   dispose: () => void;
 };
 
+type PlacedLabel = { label: HTMLElement; x: number; y: number; width: number; height: number };
+
 type CampusSceneOptions = {
   container: HTMLElement;
   labelLayer: HTMLElement; // its children with a data-anchor are placed above their room or building
@@ -45,10 +47,19 @@ const FLOOR_VIEW_SHIFT = 2; // metres towards the front, so the front rooms fit 
 const FLIGHT_MS = 900;
 const CLICK_DISTANCE = 5; // pixels; a longer move is a drag
 const LABEL_GAP = 2; // pixels
+// Where a label may go, counted in its own height: on its room, above it or below it
+const LABEL_SHIFTS = [0, -1, 1];
 const REST_MS = 180;
 const ZOOM_STEP = 0.8;
 const TILE_TINT = 0.8;
 const UP = new THREE.Vector3(0, 1, 0);
+
+function isOverlapping(a: PlacedLabel, b: PlacedLabel): boolean {
+  return (
+    Math.abs(a.x - b.x) < (a.width + b.width) / 2 + LABEL_GAP &&
+    Math.abs(a.y - b.y) < (a.height + b.height) / 2 + LABEL_GAP
+  );
+}
 
 function getStatusColor(status: RoomStatus): THREE.Color {
   const token = getComputedStyle(document.documentElement).getPropertyValue(`--status-${status}`);
@@ -185,10 +196,14 @@ export async function createCampusScene({
   }
 
   // Labels come in order of importance. One that would cover an earlier label moves up or down,
-  // and is hidden when there is no space there either.
+  // and is hidden when there is no space there either. They are placed without the room names first,
+  // so a long name never pushes another room off the map.
   function placeLabels() {
-    const placed: { x: number; y: number; width: number; height: number }[] = [];
-    for (const label of labelLayer.querySelectorAll<HTMLElement>("[data-anchor]")) {
+    const labels = [...labelLayer.querySelectorAll<HTMLElement>("[data-anchor]")];
+    for (const label of labels) label.dataset.compact = "true";
+
+    const placed: PlacedLabel[] = [];
+    for (const label of labels) {
       const anchor = getAnchor(label.dataset.anchor ?? "");
       if (!anchor) {
         label.style.visibility = "hidden";
@@ -198,22 +213,48 @@ export async function createCampusScene({
       const roomX = ((anchor.x + 1) / 2) * container.clientWidth;
       const roomY = ((1 - anchor.y) / 2) * container.clientHeight;
       const { offsetWidth: width, offsetHeight: height } = label;
-      const isInPicture = roomX > 0 && roomX < container.clientWidth;
+      const isInPicture =
+        roomX > 0 && roomX < container.clientWidth && roomY > 0 && roomY < container.clientHeight;
+      // The whole label stays inside the picture, also when its room is at the edge
       const x = THREE.MathUtils.clamp(roomX, width / 2, container.clientWidth - width / 2);
       const isFree = (y: number) =>
-        placed.every(
-          (other) =>
-            Math.abs(other.x - x) >= (other.width + width) / 2 + LABEL_GAP ||
-            Math.abs(other.y - y) >= (other.height + height) / 2 + LABEL_GAP,
-        );
-      const step = height + LABEL_GAP;
-      const freeY = [roomY, roomY - step, roomY + step].find(isFree);
-      const y = freeY ?? roomY;
+        !placed.some((other) => isOverlapping(other, { label, x, y, width, height }));
+      const heights = LABEL_SHIFTS.map((shift) =>
+        THREE.MathUtils.clamp(
+          roomY + shift * (height + LABEL_GAP),
+          height / 2,
+          container.clientHeight - height / 2,
+        ),
+      );
+      const freeY = heights.find(isFree);
+      const y = freeY ?? heights[0];
       const isVisible = anchor.z < 1 && isInPicture && freeY !== undefined;
       label.style.visibility = isVisible ? "visible" : "hidden";
       label.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
-      if (isVisible) placed.push({ x, y, width, height });
+      if (isVisible) placed.push({ label, x, y, width, height });
     }
+    showNames(placed);
+  }
+
+  // Adds the room name to every label that has space for it
+  function showNames(placed: PlacedLabel[]) {
+    for (const { label } of placed) delete label.dataset.compact;
+    // All sizes are read together, because reading between changes makes the browser measure again
+    const withNames = placed.map((spot) => ({
+      ...spot,
+      width: spot.label.offsetWidth,
+      height: spot.label.offsetHeight,
+    }));
+    withNames.forEach((spot, index) => {
+      const isInPicture =
+        spot.x >= spot.width / 2 &&
+        spot.x <= container.clientWidth - spot.width / 2 &&
+        spot.y >= spot.height / 2 &&
+        spot.y <= container.clientHeight - spot.height / 2;
+      const isFree = !placed.some((other) => other.label !== spot.label && isOverlapping(other, spot));
+      if (isInPicture && isFree) placed[index] = spot;
+      else spot.label.dataset.compact = "true";
+    });
   }
 
   // --- Drawing ---
