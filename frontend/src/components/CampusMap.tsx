@@ -25,10 +25,17 @@ type CampusMapProps = {
 };
 
 const FIRST_FLOOR = 1;
+const PLAIN_ROOM_NAME = "Classroom"; // says nothing special, so it isn't written on the map
 
 // "A F1.24" becomes "F1.24", because the building is already open
 function getShortName({ code, name }: PlacedRoom): string {
   return code ? code.slice(2) : name;
+}
+
+// The database has the real name of a room. The name on the map is for places that aren't in the
+// database, and for rooms that don't have a special name there.
+function getRoomName(placedRoom: PlacedRoom, room?: RoomWithStatus): string {
+  return room?.description || placedRoom.name;
 }
 
 export default function CampusMap({ rooms, matchingRooms, search }: CampusMapProps) {
@@ -171,6 +178,7 @@ export default function CampusMap({ rooms, matchingRooms, search }: CampusMapPro
   }
 
   function renderSelection() {
+    const selectedName = selectedPlace && getRoomName(selectedPlace, selectedRoom);
     if (!selectedPlace) return <p className={styles.hint}>{getHint()}</p>;
     if (!selectedRoom) {
       return (
@@ -189,8 +197,7 @@ export default function CampusMap({ rooms, matchingRooms, search }: CampusMapPro
           <Badge status={selectedRoom.status} />
         </div>
         <p className={styles.hint}>
-          {selectedRoom.description && `${selectedRoom.description}. `}
-          Faculty: {selectedRoom.faculty}. {selectedRoom.occupancy} of {selectedRoom.capacity} seats
+          {selectedName}. Faculty: {selectedRoom.faculty}. {selectedRoom.occupancy} of {selectedRoom.capacity} seats
           taken
         </p>
         <ButtonLink to={`/rooms/${selectedRoom.id}${search}`}>See room {selectedRoom.code}</ButtonLink>
@@ -221,6 +228,7 @@ export default function CampusMap({ rooms, matchingRooms, search }: CampusMapPro
             ))}
           {visibleRooms.map((placedRoom) => {
             const room = findRoom(placedRoom);
+            const name = getRoomName(placedRoom, room);
             return (
               <button
                 key={placedRoom.id}
@@ -231,6 +239,9 @@ export default function CampusMap({ rooms, matchingRooms, search }: CampusMapPro
                 onClick={() => setSelectedId(placedRoom.id)}
               >
                 {getShortName(placedRoom)}
+                {name !== PLAIN_ROOM_NAME && placedRoom.code && (
+                  <span className={styles.roomName}>{name}</span>
+                )}
                 {room && <Badge status={room.status} />}
               </button>
             );
