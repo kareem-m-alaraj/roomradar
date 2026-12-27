@@ -35,9 +35,11 @@
   top: 0;
   left: 0;
   display: grid;
-  justify-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  grid-template-columns: auto auto; /* the number and the status, with the name below them */
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--space-1);
+  padding: 2px var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background-color: var(--color-card);
@@ -71,6 +73,8 @@
 
 /* The name may use the space at the sides of the label, so more labels fit next to each other */
 .roomName {
+  grid-row: 2;
+  grid-column: 1 / -1;
   max-width: 9rem;
   margin: 0 calc(-1 * var(--space-1));
   overflow: hidden;
@@ -81,7 +85,14 @@
   text-overflow: ellipsis;
 }
 
+/* Set by the 3D code when there is no space for the name. The panel still shows it after a click. */
+.label[data-compact] .roomName {
+  display: none;
+}
+
 .buildingLabel {
+  grid-template-columns: auto;
+  justify-items: center;
   gap: 0;
   padding: var(--space-2) var(--space-4);
   border-color: transparent;
