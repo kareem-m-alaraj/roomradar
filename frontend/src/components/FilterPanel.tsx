@@ -3,7 +3,7 @@ import { FLOOR_NAMES } from "../campus/campusData";
 import { NO_FILTERS } from "../roomFilters";
 import type { RoomFilterValues, SortOrder } from "../roomFilters";
 import { FACILITY_LABELS, ROOM_TYPE_LABELS } from "../roomLabels";
-import type { Facility, RoomType, RoomWithStatus } from "../types";
+import type { Building, Facility, RoomType, RoomWithStatus } from "../types";
 import Button from "./Button";
 import Card from "./Card";
 import Icon from "./Icon";
@@ -11,6 +11,7 @@ import styles from "./FilterPanel.module.css";
 
 type FilterPanelProps = {
   rooms: RoomWithStatus[]; // all rooms, to know which floors and faculties there are
+  buildings: Building[];
   matchCount: number;
   value: RoomFilterValues;
   onChange: (value: RoomFilterValues) => void;
@@ -26,15 +27,27 @@ const SORT_LABELS: Record<SortOrder, string> = {
   "closest-floor": "Closest to the ground floor",
 };
 
-function isFiltered({ type, floor, faculty, facilities, onlyAvailable }: RoomFilterValues) {
+function isFiltered(filters: RoomFilterValues) {
+  const { type, buildingId, floor, faculty, facilities, onlyAvailable } = filters;
   return (
-    type !== null || floor !== null || faculty !== null || facilities.length > 0 || onlyAvailable
+    type !== null ||
+    buildingId !== null ||
+    floor !== null ||
+    faculty !== null ||
+    facilities.length > 0 ||
+    onlyAvailable
   );
 }
 
 // BR-F02, BR-F03, BR-F05. The filters themselves are state of HomePage (lifting state up),
 // because the map and the list need them too.
-export default function FilterPanel({ rooms, matchCount, value, onChange }: FilterPanelProps) {
+export default function FilterPanel({
+  rooms,
+  buildings,
+  matchCount,
+  value,
+  onChange,
+}: FilterPanelProps) {
   const id = useId();
   const floors = [...new Set(rooms.map((room) => room.floor))].sort((a, b) => a - b);
   const faculties = [...new Set(rooms.map((room) => room.faculty))].sort();
@@ -71,6 +84,27 @@ export default function FilterPanel({ rooms, matchCount, value, onChange }: Filt
               {ROOM_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {ROOM_TYPE_LABELS[type]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor={`${id}-building`}>Building</label>
+            <select
+              id={`${id}-building`}
+              className={styles.input}
+              value={value.buildingId ?? ALL}
+              onChange={(event) =>
+                change({
+                  buildingId: event.target.value === ALL ? null : Number(event.target.value),
+                })
+              }
+            >
+              <option value={ALL}>All buildings</option>
+              {buildings.map((building) => (
+                <option key={building.id} value={building.id}>
+                  {building.name}
                 </option>
               ))}
             </select>

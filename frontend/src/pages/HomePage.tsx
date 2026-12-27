@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { getRooms, getRoomStatuses } from "../api";
+import { getBuildings, getRooms, getRoomStatuses } from "../api";
 import type { RoomStatusUpdate } from "../api";
 import { describeCampusTime, toUtc } from "../campusTime";
 import Button from "../components/Button";
@@ -11,16 +11,37 @@ import FilterPanel from "../components/FilterPanel";
 import RoomCard from "../components/RoomCard";
 import Skeleton from "../components/Skeleton";
 import TimePicker from "../components/TimePicker";
-import { CLOSING_HOUR, OPENING_HOUR, STATUS_POLL_SECONDS } from "../config";
+import {
+  CLOSING_HOUR,
+  HIDDEN_BUILDING_CODES,
+  OPENING_HOUR,
+  STATUS_POLL_SECONDS,
+} from "../config";
 import { useChosenTime } from "../hooks/useChosenTime";
 import { useFetch } from "../hooks/useFetch";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { filterRooms, isAvailable, NO_FILTERS, sortRooms } from "../roomFilters";
-import type { RoomWithStatus } from "../types";
+import type { Building, FetchResult, RoomWithStatus } from "../types";
 import styles from "./HomePage.module.css";
 
 const FILTERS_KEY = "campus-space-filters";
 const SKELETON_IDS = [1, 2, 3, 4, 5, 6];
+
+type Campus = { buildings: Building[]; rooms: RoomWithStatus[] };
+
+// The buildings and rooms of the home page, without the hidden buildings
+async function loadCampus(at?: string): Promise<FetchResult<Campus>> {
+  const [buildingsResult, roomsResult] = await Promise.all([getBuildings(), getRooms({ at })]);
+  if (buildingsResult.status === "error") return buildingsResult;
+  if (roomsResult.status === "error") return roomsResult;
+
+  const buildings = buildingsResult.data.filter(
+    (building) => !HIDDEN_BUILDING_CODES.includes(building.code),
+  );
+  const buildingIds = new Set(buildings.map((building) => building.id));
+  const rooms = roomsResult.data.filter((room) => buildingIds.has(room.buildingId));
+  return { status: "success", data: { buildings, rooms } };
+}
 
 // Puts the newest statuses into the rooms that were loaded once at the start
 function applyStatuses(rooms: RoomWithStatus[], updates: RoomStatusUpdate[]): RoomWithStatus[] {
@@ -35,10 +56,11 @@ function applyStatuses(rooms: RoomWithStatus[], updates: RoomStatusUpdate[]): Ro
 export default function HomePage() {
   const { chosenTime, setChosenTime, search } = useChosenTime();
   const at = chosenTime ? toUtc(chosenTime) : undefined;
-  const roomsRequest = useFetch(() => getRooms({ at }), [at]);
+  const roomsRequest = useFetch(() => loadCampus(at), [at]);
   const statusRequest = useFetch(() => getRoomStatuses(at), [at]);
   const { reload: reloadStatuses } = statusRequest;
-  const [filters, setFilters] = useLocalStorage(FILTERS_KEY, NO_FILTERS); // kept for the next visit
+  const [savedFilters, setFilters] = useLocalStorage(FILTERS_KEY, NO_FILTERS); // kept for the next visit
+  const filters = { ...NO_FILTERS, ...savedFilters }; // an older visit may not have saved every filter
 
   // BR-N01: the statuses stay up to date without refreshing the page
   useEffect(() => {
@@ -46,7 +68,7 @@ export default function HomePage() {
     return () => clearInterval(timerId);
   }, [reloadStatuses]);
 
-  const rooms = applyStatuses(roomsRequest.data ?? [], statusRequest.data ?? []);
+  const rooms = applyStatuses(roomsRequest.data?.rooms ?? [], statusRequest.data ?? []);
   const matchingRooms = sortRooms(filterRooms(rooms, filters), filters.sortBy);
   const availableCount = rooms.filter(isAvailable).length;
 
@@ -123,6 +145,7 @@ export default function HomePage() {
         <>
           <FilterPanel
             rooms={rooms}
+            buildings={roomsRequest.data.buildings}
             matchCount={matchingRooms.length}
             value={filters}
             onChange={setFilters}

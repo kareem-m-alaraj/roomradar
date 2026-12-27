@@ -8,6 +8,8 @@ export const TOAST_SECONDS = 5;
 export const MIN_PASSWORD_LENGTH = 8; // BR-U01
 export const CHECK_IN_WINDOW_MINUTES = 15; // BR-B08
 export const MAX_RATING = 5; // BR-V01
+// The home page leaves these buildings out, because they have no place on the map yet
+export const HIDDEN_BUILDING_CODES = ["RC"];
 
 // BR-B17: which roles may make which booking type in which room type.
 // Only decides what the page shows; the backend has the same table and checks every booking.

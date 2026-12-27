@@ -3,7 +3,8 @@ import type { Facility, RoomType, RoomWithStatus } from "./types";
 export type SortOrder = "code" | "free-seats" | "closest-floor";
 
 export type RoomFilterValues = {
-  type: RoomType | null; // null means every type, and the same for floor and faculty
+  type: RoomType | null; // null means every type, and the same for building, floor and faculty
+  buildingId: number | null;
   floor: number | null;
   faculty: string | null;
   facilities: Facility[]; // a room needs all of them
@@ -13,6 +14,7 @@ export type RoomFilterValues = {
 
 export const NO_FILTERS: RoomFilterValues = {
   type: null,
+  buildingId: null,
   floor: null,
   faculty: null,
   facilities: [],
@@ -31,10 +33,11 @@ function countFreeSeats(room: RoomWithStatus): number {
 
 // BR-F04: a room has to pass every filter that is set
 export function filterRooms(rooms: RoomWithStatus[], filters: RoomFilterValues): RoomWithStatus[] {
-  const { type, floor, faculty, facilities, onlyAvailable } = filters;
+  const { type, buildingId, floor, faculty, facilities, onlyAvailable } = filters;
   return rooms.filter(
     (room) =>
       (type === null || room.type === type) &&
+      (buildingId === null || room.buildingId === buildingId) &&
       (floor === null || room.floor === floor) &&
       (faculty === null || room.faculty === faculty) &&
       facilities.every((facility) => room.facilities.includes(facility)) &&
