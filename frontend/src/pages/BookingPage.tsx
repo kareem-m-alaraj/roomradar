@@ -5,22 +5,23 @@ import type { RoomDetails } from "../api";
 import { isBookableDay, MAX_DAYS_AHEAD } from "../bookingRules";
 import type { BookingSlot } from "../bookingRules";
 import { describeDay, getCampusNow, toUtc } from "../campusTime";
+import BookingForm from "../components/BookingForm";
 import ButtonLink from "../components/ButtonLink";
 import Card from "../components/Card";
 import EmptyState from "../components/EmptyState";
 import ErrorMessage from "../components/ErrorMessage";
 import RoomSchedule from "../components/RoomSchedule";
-import SeatBookingForm from "../components/SeatBookingForm";
 import Skeleton from "../components/Skeleton";
 import { BOOKING_POLICY } from "../config";
 import { useAuth } from "../hooks/useAuth";
 import { useChosenTime } from "../hooks/useChosenTime";
 import { useFetch } from "../hooks/useFetch";
 import { ROOM_TYPE_LABELS } from "../roomLabels";
-import type { FetchResult } from "../types";
+import type { BookingType, FetchResult, User } from "../types";
 import styles from "./BookingPage.module.css";
 
 const NOT_FOUND = "not-found";
+const BOOKING_TYPES: BookingType[] = ["seat", "room"];
 const HTTP_BAD_REQUEST = 400;
 const HTTP_NOT_FOUND = 404;
 // The API gives the classes of the day around a moment, and noon is always inside the right day
@@ -74,22 +75,24 @@ export default function BookingPage() {
     );
   }
 
-  const policy = BOOKING_POLICY[room.type]; // BR-B17
-
-  function renderBooking(bookedRoom: RoomDetails, canBookSeat: boolean, canBookRoom: boolean) {
+  function renderBooking(bookedRoom: RoomDetails, signedInUser: User) {
     // BR-R06
     if (bookedRoom.isOutOfService) {
       return <p>This room is out of service, so it can't be booked.</p>;
     }
-    if (canBookSeat) {
-      return <SeatBookingForm room={bookedRoom} slot={slot} onSlotChange={setSlot} />;
-    }
+    // BR-B17
+    const allowedTypes = BOOKING_TYPES.filter((type) =>
+      BOOKING_POLICY[bookedRoom.type][type].includes(signedInUser.role),
+    );
+    if (allowedTypes.length === 0) return <p>Your account can't book this room.</p>;
     return (
-      <p>
-        {canBookRoom
-          ? "Your account can only book this room as a whole, not a single seat."
-          : "Your account can't book this room."}
-      </p>
+      <BookingForm
+        room={bookedRoom}
+        user={signedInUser}
+        allowedTypes={allowedTypes}
+        slot={slot}
+        onSlotChange={setSlot}
+      />
     );
   }
 
@@ -121,9 +124,9 @@ export default function BookingPage() {
         <Card>
           <section className={styles.section} aria-labelledby="booking-heading">
             <h2 id="booking-heading" className={styles.heading}>
-              Book a seat
+              Your booking
             </h2>
-            {renderBooking(room, policy.seat.includes(user.role), policy.room.includes(user.role))}
+            {renderBooking(room, user)}
           </section>
         </Card>
 

@@ -1,21 +1,10 @@
-.form {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.rules {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-
-.fields {
+.memberEmails {
   display: grid;
   gap: var(--space-4);
 }
 
 .field {
   display: grid;
-  align-content: start;
   gap: var(--space-1);
   min-width: 0;
 }
@@ -24,8 +13,15 @@
   font-weight: 600;
 }
 
+.addRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+}
+
 .input {
   width: 100%;
+  min-width: 0;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-control-border);
@@ -42,18 +38,12 @@
   border-color: var(--color-danger);
 }
 
-.fieldError {
-  color: var(--color-danger);
+.hint {
+  color: var(--color-muted);
   font-size: var(--text-sm);
 }
 
-/* The date gets its own row, with the start and the end next to each other below it */
-@media (min-width: 30rem) {
-  .fields {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .field:first-child {
-    grid-column: 1 / -1;
-  }
+.fieldError {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
 }
