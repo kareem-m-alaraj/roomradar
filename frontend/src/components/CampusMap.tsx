@@ -197,8 +197,7 @@ export default function CampusMap({ rooms, matchingRooms, search }: CampusMapPro
           <Badge status={selectedRoom.status} />
         </div>
         <p className={styles.hint}>
-          {selectedName}. Faculty: {selectedRoom.faculty}. {selectedRoom.occupancy} of {selectedRoom.capacity} seats
-          taken
+          {selectedName}. {selectedRoom.occupancy} of {selectedRoom.capacity} seats taken
         </p>
         <ButtonLink to={`/rooms/${selectedRoom.id}${search}`}>See room {selectedRoom.code}</ButtonLink>
       </>
