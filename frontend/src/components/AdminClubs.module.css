@@ -1,0 +1,47 @@
+.section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.submit {
+  justify-self: start;
+}
+
+.accounts {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Without a password the empty box would leave a double gap */
+.accounts:empty {
+  position: absolute;
+}
+
+.account {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  border-color: var(--color-accent);
+  overflow-wrap: anywhere;
+}
+
+/* One click selects the whole password */
+.password {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-subtle);
+  font-size: var(--text-lg);
+  user-select: all;
+}
