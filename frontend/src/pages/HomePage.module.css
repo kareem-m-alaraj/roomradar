@@ -1,14 +1,6 @@
-/* Fine grid lines, like the paper of an architect's drawing */
+/* No box around it, so the radar behind the page is visible */
 .hero {
-  margin-bottom: var(--space-6);
-  padding: var(--space-8) var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-card);
-  background-image:
-    linear-gradient(var(--color-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
-  background-size: 1.5rem 1.5rem;
+  padding: var(--space-8) 0 var(--space-12);
 }
 
 .summary {
@@ -21,20 +13,19 @@
   margin-bottom: var(--space-4);
 }
 
+.available {
+  margin-top: var(--space-12);
+}
+
+.available h2 {
+  margin-bottom: var(--space-6);
+}
+
 .rooms {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-8) var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.rooms > li {
-  display: grid;
-}
-
-.skeletonCard {
-  display: grid;
-  gap: var(--space-4);
 }

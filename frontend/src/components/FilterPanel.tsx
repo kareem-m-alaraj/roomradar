@@ -12,7 +12,7 @@ import styles from "./FilterPanel.module.css";
 type FilterPanelProps = {
   rooms: RoomWithStatus[]; // all rooms, to know which floors and faculties there are
   buildings: Building[];
-  matchCount: number;
+  availableCount: number; // the rooms in the list below the map
   value: RoomFilterValues;
   onChange: (value: RoomFilterValues) => void;
 };
@@ -44,7 +44,7 @@ function isFiltered(filters: RoomFilterValues) {
 export default function FilterPanel({
   rooms,
   buildings,
-  matchCount,
+  availableCount,
   value,
   onChange,
 }: FilterPanelProps) {
@@ -200,12 +200,10 @@ export default function FilterPanel({
               checked={value.onlyAvailable}
               onChange={(event) => change({ onlyAvailable: event.target.checked })}
             />
-            Only available rooms
+            Hide busy rooms on the map
           </label>
           <p aria-live="polite">
-            {isFiltered(value)
-              ? `${matchCount} of ${rooms.length} rooms match`
-              : `Showing all ${rooms.length} rooms`}
+            {availableCount === 1 ? "1 room is available" : `${availableCount} rooms are available`}
           </p>
           {isFiltered(value) && (
             <Button variant="ghost" onClick={() => onChange({ ...NO_FILTERS, sortBy: value.sortBy })}>

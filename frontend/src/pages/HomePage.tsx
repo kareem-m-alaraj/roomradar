@@ -4,11 +4,10 @@ import type { RoomStatusUpdate } from "../api";
 import { describeCampusTime, toUtc } from "../campusTime";
 import Button from "../components/Button";
 import CampusMap from "../components/CampusMap";
-import Card from "../components/Card";
 import EmptyState from "../components/EmptyState";
 import ErrorMessage from "../components/ErrorMessage";
 import FilterPanel from "../components/FilterPanel";
-import RoomCard from "../components/RoomCard";
+import RoomDoor from "../components/RoomDoor";
 import Skeleton from "../components/Skeleton";
 import TimePicker from "../components/TimePicker";
 import {
@@ -52,7 +51,7 @@ function applyStatuses(rooms: RoomWithStatus[], updates: RoomStatusUpdate[]): Ro
   });
 }
 
-// The campus map, and below it the same rooms as a list
+// The campus map with every room, and below it a list of the rooms that have a free seat
 export default function HomePage() {
   const { chosenTime, setChosenTime, search } = useChosenTime();
   const at = chosenTime ? toUtc(chosenTime) : undefined;
@@ -70,14 +69,16 @@ export default function HomePage() {
 
   const rooms = applyStatuses(roomsRequest.data?.rooms ?? [], statusRequest.data ?? []);
   const matchingRooms = sortRooms(filterRooms(rooms, filters), filters.sortBy);
+  const availableRooms = matchingRooms.filter(isAvailable);
   const availableCount = rooms.filter(isAvailable).length;
+  const isCampusClosed = rooms.length > 0 && rooms.every((room) => room.status === "closed");
 
   function getSummary(): string {
     if (!roomsRequest.data) return "See which rooms are free before you walk there.";
     if (chosenTime) {
       return `${availableCount} of ${rooms.length} rooms are available on ${describeCampusTime(chosenTime)}.`;
     }
-    if (rooms.length > 0 && rooms.every((room) => room.status === "closed")) {
+    if (isCampusClosed) {
       return `The campus is closed now. Rooms are open from ${OPENING_HOUR}:00 to ${CLOSING_HOUR}:00, so choose a time to see which ones are free.`;
     }
     return `${availableCount} of ${rooms.length} rooms are available right now.`;
@@ -88,9 +89,11 @@ export default function HomePage() {
       if (rooms.length === 0) {
         return <EmptyState title="No rooms yet" message="Rooms appear here once an admin adds them." />;
       }
-      if (matchingRooms.length === 0) {
-        return (
-          <EmptyState title="No rooms match" message="Try another time, or fewer filters.">
+      if (availableRooms.length === 0) {
+        return isCampusClosed ? (
+          <EmptyState title="The campus is closed" message="Choose a time above to see the free rooms." />
+        ) : (
+          <EmptyState title="No available rooms" message="Try another time, or fewer filters.">
             <Button onClick={() => setFilters({ ...NO_FILTERS, sortBy: filters.sortBy })}>
               Clear filters
             </Button>
@@ -98,13 +101,16 @@ export default function HomePage() {
         );
       }
       return (
-        <ul className={styles.rooms}>
-          {matchingRooms.map((room) => (
-            <li key={room.id}>
-              <RoomCard room={room} search={search} />
-            </li>
-          ))}
-        </ul>
+        <section className={styles.available} aria-labelledby="available-heading">
+          <h2 id="available-heading">Available rooms</h2>
+          <ul className={styles.rooms}>
+            {availableRooms.map((room) => (
+              <li key={room.id}>
+                <RoomDoor room={room} search={search} />
+              </li>
+            ))}
+          </ul>
+        </section>
       );
     }
     if (roomsRequest.error && !roomsRequest.loading) {
@@ -114,11 +120,7 @@ export default function HomePage() {
       <div className={styles.rooms} role="status">
         <span className="visually-hidden">Loading rooms</span>
         {SKELETON_IDS.map((id) => (
-          <Card key={id} className={styles.skeletonCard}>
-            <Skeleton width="55%" height="1.5rem" />
-            <Skeleton width="70%" />
-            <Skeleton height="0.5rem" />
-          </Card>
+          <Skeleton key={id} width="4.75rem" height="7rem" />
         ))}
       </div>
     );
@@ -146,7 +148,7 @@ export default function HomePage() {
           <FilterPanel
             rooms={rooms}
             buildings={roomsRequest.data.buildings}
-            matchCount={matchingRooms.length}
+            availableCount={availableRooms.length}
             value={filters}
             onChange={setFilters}
           />
