@@ -62,6 +62,8 @@
   --color-control-border: #7a89a3;
   --color-subtle: #e9eff8;
   --color-grid-line: rgb(31 79 216 / 7%);
+  --color-radar-line: rgb(31 79 216 / 14%);
+  --color-radar-sweep: rgb(31 79 216 / 16%);
   --color-backdrop: rgb(15 27 51 / 55%);
   --color-danger: #b92c3a;
   --color-success: #167a48;
@@ -127,6 +129,8 @@
   --color-control-border: #7386ab;
   --color-subtle: #1b2b4b;
   --color-grid-line: rgb(143 176 255 / 7%);
+  --color-radar-line: rgb(143 176 255 / 14%);
+  --color-radar-sweep: rgb(143 176 255 / 18%);
   --color-backdrop: rgb(4 9 20 / 70%);
   --color-danger: #ff8f95;
   --color-success: #5fd498;

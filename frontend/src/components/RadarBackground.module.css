@@ -1,0 +1,61 @@
+/* The grid stays in place while the page scrolls over it */
+.radar {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
+  background-position: center;
+  background-size: 3rem 3rem;
+}
+
+/* The round screen: rings, and two lines that cross in the middle */
+.scope {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(110vw, 110vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-image:
+    linear-gradient(var(--color-radar-line), var(--color-radar-line)),
+    linear-gradient(var(--color-radar-line), var(--color-radar-line)),
+    repeating-radial-gradient(
+      circle closest-side,
+      transparent 0 calc(20% - 1.5px),
+      var(--color-radar-line) calc(20% - 0.5px) 20%
+    );
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size:
+    100% 1px,
+    1px 100%,
+    100% 100%;
+  transform: translate(-50%, -50%);
+}
+
+/* The beam is a quarter of the circle: bright at its front edge, fading out behind it */
+.sweep {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 50%;
+  border-top-left-radius: 100%;
+  background-image: conic-gradient(
+    from 270deg at 100% 100%,
+    transparent,
+    var(--color-radar-sweep) 90deg
+  );
+  transform-origin: 100% 100%; /* turns around the middle of the screen */
+  animation: radar-sweep 12s linear infinite;
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}

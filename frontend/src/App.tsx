@@ -5,6 +5,7 @@ import styles from "./App.module.css";
 import CheckInBanner from "./components/CheckInBanner";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
+import RadarBackground from "./components/RadarBackground";
 import MyBookingsProvider from "./contexts/MyBookingsContext";
 
 type AppProps = {
@@ -24,6 +25,7 @@ export default function App({ children }: AppProps) {
       <a href="#main-content" className={styles.skipLink}>
         Skip to the content
       </a>
+      <RadarBackground />
       <Navbar />
       <MyBookingsProvider>
         <CheckInBanner />
