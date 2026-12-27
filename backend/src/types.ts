@@ -28,6 +28,13 @@ export type User = {
 export type UserProfile = Omit<User, "role">;
 export type Account = UserProfile & { passwordHash: string };
 
+export type NewAccount = Omit<Account, "id">;
+
+type EmailCodeBase = { id: string; email: string; codeHash: string };
+export type EmailCode =
+  | (EmailCodeBase & { purpose: "sign-up"; name: string; passwordHash: string })
+  | (EmailCodeBase & { purpose: "reset-password" });
+
 export type Session = {
   userId: number;
   role: Role;

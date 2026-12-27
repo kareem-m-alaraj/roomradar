@@ -49,9 +49,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [showToast]);
 
-  const login = useCallback(
-    async (email: string, password: string): Promise<FetchResult<User>> => {
-      const result = await api.login(email, password);
+  // Signing in and finishing a sign-up get the same answer from the server
+  const startSession = useCallback(
+    (result: FetchResult<{ user: User; token: string }>): FetchResult<User> => {
       if (result.status === "error") return result;
       api.saveToken(result.data.token);
       setToken(result.data.token);
@@ -59,6 +59,17 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       return { status: "success", data: result.data.user };
     },
     [],
+  );
+
+  const login = useCallback(
+    async (email: string, password: string) => startSession(await api.login(email, password)),
+    [startSession],
+  );
+
+  const verifySignUp = useCallback(
+    async (requestId: string, code: string) =>
+      startSession(await api.verifySignUp(requestId, code)),
+    [startSession],
   );
 
   const logout = useCallback(async () => {
@@ -70,8 +81,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [forgetUser, showToast]);
 
   const value = useMemo(
-    () => ({ user, token, isLoading, login, logout }),
-    [user, token, isLoading, login, logout],
+    () => ({ user, token, isLoading, login, verifySignUp, logout }),
+    [user, token, isLoading, login, verifySignUp, logout],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

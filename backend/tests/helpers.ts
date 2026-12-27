@@ -21,7 +21,18 @@ export const ADMIN = "admin@campus.example";
 process.env.TEST_NOW = NOW;
 process.env.PORT = "0";
 process.env.DB_FILE = ":memory:";
-mock.method(console, "log", () => {}); // the request log would hide the test results
+// Empty values win over backend/.env, so the tests never send a real email
+process.env.EMAIL_USER = "";
+process.env.EMAIL_APP_PASSWORD = "";
+// The request log would hide the test results. Emails are printed there too (see getLastEmail).
+const consoleLog = mock.method(console, "log", () => {});
+
+export function getLastEmail(address: string): string | undefined {
+  return consoleLog.mock.calls
+    .map((call) => String((call.arguments as unknown[])[0]))
+    .filter((text) => text.startsWith(`Email to ${address}:`))
+    .at(-1);
+}
 
 const { insertMockData } = await import("./mockDatabase");
 insertMockData();

@@ -6,6 +6,9 @@ export const OPENING_HOUR = 8; // BR-A05
 export const CLOSING_HOUR = 20; // BR-A05
 export const TOAST_SECONDS = 5;
 export const MIN_PASSWORD_LENGTH = 8; // BR-U01
+export const MAX_NAME_LENGTH = 80;
+export const STUDENT_EMAIL_DOMAIN = "student.ius.edu.ba"; // BR-U01
+export const CODE_LENGTH = 6;
 export const CHECK_IN_WINDOW_MINUTES = 15; // BR-B08
 export const MAX_RATING = 5; // BR-V01
 // The home page leaves these buildings out, because they have no place on the map yet

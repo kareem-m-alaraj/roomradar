@@ -17,7 +17,7 @@ export function showNotification(title: string, body: string, tag: string): () =
   if (getNotificationState() !== "granted") return () => {};
   try {
     // Two tabs with the same tag show one notification instead of two
-    const notification = new Notification(title, { body, tag, icon: "/favicon.svg" });
+    const notification = new Notification(title, { body, tag, icon: "/logo-light.svg" });
     notification.onclick = () => {
       window.focus();
       notification.close();

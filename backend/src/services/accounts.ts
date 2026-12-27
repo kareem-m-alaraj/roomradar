@@ -9,9 +9,11 @@ import {
   getUserById,
   updatePasswordHash,
 } from "../database";
-import type { NewClub, Role, User } from "../types";
+import type { Account, NewClub, Role, User } from "../types";
 import { normalizeEmail } from "../utils";
 import { hashPassword, verifyPassword } from "./passwords";
+
+export type SignInResult = { user: User; token: string };
 
 const TOKEN_BYTES = 32;
 const TEMPORARY_PASSWORD_BYTES = 9; // becomes 12 characters
@@ -38,7 +40,7 @@ export async function findStudentEmails(emails: string[]): Promise<string[]> {
 export async function signIn(
   email: string,
   password: string,
-): Promise<{ user: User; token: string } | null> {
+): Promise<SignInResult | null> {
   const account = await getAccountByEmail(email);
   const isPasswordCorrect = await verifyPassword(
     password,
@@ -46,12 +48,16 @@ export async function signIn(
   );
   if (!account || !isPasswordCorrect) return null;
 
-  const profile = await getUserById(account.id);
-  const role = await getRoleFromEmail(account.email);
+  return startSession(account);
+}
+
+export async function startSession({ id, email }: Account): Promise<SignInResult | null> {
+  const profile = await getUserById(id);
+  const role = await getRoleFromEmail(email);
   if (!profile || !role) return null;
 
   const token = randomBytes(TOKEN_BYTES).toString("hex");
-  await createSession(token, { userId: account.id, role });
+  await createSession(token, { userId: id, role });
   return { user: { ...profile, role }, token };
 }
 

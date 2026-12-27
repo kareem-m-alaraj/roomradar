@@ -121,6 +121,35 @@ export function login(email: string, password: string) {
   });
 }
 
+// Sends a code to the email. The account is created when the code comes back with verifySignUp.
+export function signUp(name: string, email: string, password: string) {
+  return apiFetch<{ requestId: string }>("/auth/signup", {
+    method: "POST",
+    body: { name, email, password },
+  });
+}
+
+export function verifySignUp(requestId: string, code: string) {
+  return apiFetch<{ user: User; token: string }>("/auth/signup/verify", {
+    method: "POST",
+    body: { requestId, code },
+  });
+}
+
+export function requestPasswordReset(email: string) {
+  return apiFetch<{ requestId: string }>("/auth/forgot-password", {
+    method: "POST",
+    body: { email },
+  });
+}
+
+export function resetPassword(requestId: string, code: string, newPassword: string) {
+  return apiFetch<void>("/auth/reset-password", {
+    method: "POST",
+    body: { requestId, code, newPassword },
+  });
+}
+
 export function logout() {
   return apiFetch<void>("/auth/logout", { method: "POST" });
 }

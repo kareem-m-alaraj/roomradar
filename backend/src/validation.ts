@@ -1,6 +1,6 @@
 // Checks data that comes from outside (request bodies and query strings).
 import { getNow } from "./clock";
-import { MIN_PASSWORD_LENGTH } from "./config";
+import { CODE_LENGTH, MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH, STUDENT_EMAIL_DOMAIN } from "./config";
 import type { RoomFilters, ScheduleFilters } from "./database";
 import type {
   BookingType,
@@ -31,6 +31,7 @@ const BOOKING_TYPES: BookingType[] = ["seat", "room"];
 const PURPOSES: GroupPurpose[] = ["group-study", "club-meeting", "official"];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CODE_PATTERN = new RegExp(`^\\d{${CODE_LENGTH}}$`);
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
@@ -304,6 +305,65 @@ export function parsePasswordChange(
     status: "success",
     data: { currentPassword: body.currentPassword, newPassword: body.newPassword },
   };
+}
+
+type SignUp = { name: string; email: string; password: string };
+type CodeEntry = { requestId: string; code: string };
+
+export function parseSignUp(body: unknown): Validated<SignUp> {
+  if (!isObject(body) || typeof body.name !== "string" || body.name.trim() === "") {
+    return { status: "error", message: "Please enter your name." };
+  }
+  const name = body.name.trim();
+  if (name.length > MAX_NAME_LENGTH) {
+    return { status: "error", message: `The name can have at most ${MAX_NAME_LENGTH} characters.` };
+  }
+  if (!isEmail(body.email) || !normalizeEmail(body.email).endsWith(`@${STUDENT_EMAIL_DOMAIN}`)) {
+    return {
+      status: "error",
+      message: `Please use your IUS student email, which ends with @${STUDENT_EMAIL_DOMAIN}.`,
+    };
+  }
+  if (typeof body.password !== "string" || body.password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      status: "error",
+      message: `The password must have at least ${MIN_PASSWORD_LENGTH} characters.`,
+    };
+  }
+  return {
+    status: "success",
+    data: { name, email: normalizeEmail(body.email), password: body.password },
+  };
+}
+
+export function parseCodeEntry(body: unknown): Validated<CodeEntry> {
+  if (!isObject(body) || typeof body.requestId !== "string") {
+    return { status: "error", message: "Please ask for a new code." };
+  }
+  if (typeof body.code !== "string" || !CODE_PATTERN.test(body.code)) {
+    return { status: "error", message: `Please enter the ${CODE_LENGTH} digits from the email.` };
+  }
+  return { status: "success", data: { requestId: body.requestId, code: body.code } };
+}
+
+export function parseForgotPassword(body: unknown): Validated<{ email: string }> {
+  if (!isObject(body) || !isEmail(body.email)) {
+    return { status: "error", message: "Please enter a valid email address." };
+  }
+  return { status: "success", data: { email: normalizeEmail(body.email) } };
+}
+
+export function parsePasswordReset(body: unknown): Validated<CodeEntry & { newPassword: string }> {
+  const entry = parseCodeEntry(body);
+  if (entry.status === "error") return entry;
+  const newPassword = isObject(body) ? body.newPassword : undefined;
+  if (typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD_LENGTH) {
+    return {
+      status: "error",
+      message: `The new password must have at least ${MIN_PASSWORD_LENGTH} characters.`,
+    };
+  }
+  return { status: "success", data: { ...entry.data, newPassword } };
 }
 
 export function parseNote(body: unknown): Validated<{ text: string }> {

@@ -7,6 +7,7 @@ RoomRadar helps students find a place to study when the library is full. It show
 - **Frontend:** React, TypeScript, Vite, React Router, CSS Modules
 - **Backend:** Node.js, Express, TypeScript
 - **Database:** SQLite with better-sqlite3
+- **Emails:** Nodemailer with a Gmail account
 
 ## Setup
 
@@ -50,6 +51,18 @@ The data is saved in `backend/roomradar.db`, so it is still there after a restar
 
 Outside opening hours (08:00–20:00, Europe/Sarajevo) every room shows as closed. To see another moment, choose a day and time on the home page, or add a time in UTC to the API address: `/api/rooms?at=2026-12-28T10:00:00.000Z`.
 
+## Sign-up and emails
+
+Students sign up on `/signup` with their name, their `@student.ius.edu.ba` email and a password of at least 8 characters. They get a 6-digit code by email, and the account is created when they enter it. `/forgot-password` works the same way, and signed-in users can change their password on `/change-password`.
+
+A code works for 15 minutes and 5 tries. One email can get one code a minute and five an hour.
+
+**Without any setup, the emails are printed in the backend terminal**, so you can copy the code from there. To send real emails:
+
+1. Create a Gmail account for the project and turn on 2-Step Verification.
+2. Create an app password at https://myaccount.google.com/apppasswords.
+3. Copy `backend/.env.example` to `backend/.env`, fill in both values and restart the backend. `.env` is ignored by git, so never put the password anywhere else.
+
 ## Tests
 
 ```bash
@@ -57,7 +70,7 @@ cd backend
 npm test
 ```
 
-The tests in `backend/tests/` send real requests to the API with `fetch` and check the answers, with one file per area: auth, clubs, rooms, bookings, schedule, reviews, notes and settings. `rules.test.ts` checks the exact limits of the booking rules, and `clock.test.ts` the test clock. They use Node's built-in test runner, so there is nothing extra to install.
+The tests in `backend/tests/` send real requests to the API with `fetch` and check the answers, with one file per area: auth, email codes, clubs, rooms, bookings, schedule, reviews, notes and settings. `rules.test.ts` checks the exact limits of the booking rules, and `clock.test.ts` the test clock. They use Node's built-in test runner, so there is nothing extra to install.
 
 - Every test file starts its own server on a free port, with its own database in memory filled with sample data. You can keep your development server running, and `roomradar.db` is never touched.
 - The tests pass at any time of day, because they set `TEST_NOW` to a Friday afternoon during opening hours. `TEST_NOW` freezes the clock of the API (`src/clock.ts`) and is only for tests. Without it, the API uses the real time.
@@ -75,7 +88,7 @@ The password is `CampusDemo2026` for every account.
 | `debateclub@student.ius.edu.ba` | Club | A club without bookings |
 | `admin@campus.example` | Admin | Managing rooms, schedule, notes, clubs and settings |
 
-Any signed-in user can change their password on the profile page, which signs them out on all other devices. When an admin adds a club that has no account yet, the response shows a temporary password once.
+The demo accounts work without a code. Changing a password signs the user out on all other devices. When an admin adds a club that has no account yet, the response shows a temporary password once.
 
 These are made-up accounts for this demo. They are not connected to the university's real accounts.
 
@@ -83,7 +96,7 @@ These are made-up accounts for this demo. They are not connected to the universi
 curl -X POST http://localhost:3001/api/auth/login -H "Content-Type: application/json" -d '{"email":"student.one@student.ius.edu.ba","password":"CampusDemo2026"}'
 ```
 
-The response contains a `token`. Send it with other requests as `Authorization: Bearer <token>`. It works until you sign out with `POST /api/auth/logout` or change the password on another device.
+The response contains a `token`. Send it with other requests as `Authorization: Bearer <token>`. It works until you sign out with `POST /api/auth/logout`, change the password on another device or reset it.
 
 ## Project structure
 

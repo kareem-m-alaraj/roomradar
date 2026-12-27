@@ -1,4 +1,4 @@
-import type { Account, Club, NewClub, Session, UserProfile } from "../types";
+import type { Account, Club, NewAccount, NewClub, Session, UserProfile } from "../types";
 import { db } from "./connection";
 
 // SQLite stores a missing faculty as null, but the app's types leave it out
@@ -26,7 +26,7 @@ export async function getAccountByEmail(email: string): Promise<Account | undefi
   return row && { ...row, faculty: row.faculty ?? undefined };
 }
 
-export async function createAccount(newAccount: Omit<Account, "id">): Promise<Account> {
+export async function createAccount(newAccount: NewAccount): Promise<Account> {
   const { name, email, passwordHash, faculty } = newAccount;
   const result = db
     .prepare("INSERT INTO users (name, email, password_hash, faculty) VALUES (?, ?, ?, ?)")
@@ -61,6 +61,10 @@ export async function deleteSession(token: string): Promise<void> {
 // Signs the user out everywhere except where they are now
 export async function deleteOtherSessions(userId: number, currentToken: string): Promise<void> {
   db.prepare("DELETE FROM sessions WHERE user_id = ? AND token <> ?").run(userId, currentToken);
+}
+
+export async function deleteAllSessions(userId: number): Promise<void> {
+  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
 }
 
 // --- Clubs ---

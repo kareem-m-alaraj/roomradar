@@ -33,7 +33,7 @@ export default function Navbar() {
           aria-label="RoomRadar, home"
           onClick={() => setIsMenuOpen(false)}
         >
-          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <img src={`/logo-${theme}.svg`} alt="" width="44" height="44" />
           <span className={styles.logoText}>RoomRadar</span>
         </Link>
 

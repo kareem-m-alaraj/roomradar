@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation } from "react-router";
+import AuthCard from "../components/AuthCard";
 import Button from "../components/Button";
-import Card from "../components/Card";
 import ErrorMessage from "../components/ErrorMessage";
-import Icon from "../components/Icon";
+import FormField from "../components/FormField";
+import PasswordField from "../components/PasswordField";
 import { useAuth } from "../hooks/useAuth";
-import styles from "./LoginPage.module.css";
+import { useLeaveWhenSignedIn } from "../hooks/useLeaveWhenSignedIn";
 
 type FieldErrors = { email?: string; password?: string };
 
@@ -19,31 +20,16 @@ function validate(email: string, password: string): FieldErrors {
   return errors;
 }
 
-// RequireAuth leaves the page the user wanted in the location state
-function getReturnPath(state: unknown): string {
-  if (typeof state === "object" && state !== null && "from" in state) {
-    if (typeof state.from === "string") return state.from;
-  }
-  return "/";
-}
-
 export default function LoginPage() {
-  const { user, login } = useAuth();
-  const navigate = useNavigate();
+  const { login } = useAuth();
   const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const returnPath = getReturnPath(location.state);
-
-  // Runs after a successful login, and also when a signed-in user opens this page
-  useEffect(() => {
-    if (user) navigate(returnPath, { replace: true });
-  }, [user, navigate, returnPath]);
+  useLeaveWhenSignedIn();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,61 +45,45 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className={styles.loginCard}>
-      <h1 className={styles.title}>Sign in</h1>
-      <p className={styles.intro}>Use your university email to book a seat or a room.</p>
+    <AuthCard
+      title="Sign in"
+      intro="Use your university email to book a seat or a room."
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/signup" state={location.state}>
+            Create an account
+          </Link>
+        </>
+      }
+      onSubmit={handleSubmit}
+    >
+      <FormField id="email" label="Email" error={fieldErrors.email}>
+        <input
+          id="email"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          aria-invalid={fieldErrors.email !== undefined}
+          aria-describedby="email-error"
+        />
+      </FormField>
+      <PasswordField
+        id="password"
+        label="Password"
+        autoComplete="current-password"
+        value={password}
+        onChange={setPassword}
+        error={fieldErrors.password}
+      />
+      <Link to="/forgot-password">Forgot password?</Link>
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <div className={styles.field}>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            className={styles.input}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={fieldErrors.email !== undefined}
-            aria-describedby="email-error"
-          />
-          <p id="email-error" className={styles.fieldError} aria-live="polite">
-            {fieldErrors.email}
-          </p>
-        </div>
+      {submitError && <ErrorMessage message={submitError} />}
 
-        <div className={styles.field}>
-          <label htmlFor="password">Password</label>
-          <div className={styles.passwordRow}>
-            <input
-              id="password"
-              type={isPasswordVisible ? "text" : "password"}
-              autoComplete="current-password"
-              className={styles.input}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              aria-invalid={fieldErrors.password !== undefined}
-              aria-describedby="password-error"
-            />
-            <button
-              type="button"
-              className={styles.toggle}
-              aria-label={isPasswordVisible ? "Hide password" : "Show password"}
-              onClick={() => setIsPasswordVisible((prev) => !prev)}
-            >
-              <Icon name={isPasswordVisible ? "eye-off" : "eye"} />
-            </button>
-          </div>
-          <p id="password-error" className={styles.fieldError} aria-live="polite">
-            {fieldErrors.password}
-          </p>
-        </div>
-
-        {submitError && <ErrorMessage message={submitError} />}
-
-        <Button type="submit" isLoading={isSubmitting}>
-          {isSubmitting ? "Signing in…" : "Sign in"}
-        </Button>
-      </form>
-    </Card>
+      <Button type="submit" isLoading={isSubmitting}>
+        {isSubmitting ? "Signing in…" : "Sign in"}
+      </Button>
+    </AuthCard>
   );
 }

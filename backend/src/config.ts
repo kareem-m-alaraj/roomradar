@@ -1,4 +1,10 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { BookingType, GroupPurpose, Role, RoomType } from "./types";
+
+// Secrets such as the email password are in backend/.env, which is never committed
+const ENV_FILE = path.join(import.meta.dirname, "../.env");
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
 export const PORT = Number(process.env.PORT ?? 3001);
 
@@ -22,6 +28,19 @@ export const STUDENT_EMAIL_DOMAIN = "student.ius.edu.ba";
 export const ADMIN_EMAILS = ["admin@campus.example"];
 
 export const MIN_PASSWORD_LENGTH = 8; // BR-U01
+export const MAX_NAME_LENGTH = 80;
+
+// The Gmail account that sends the codes. Without it, the codes are printed in the terminal.
+export const EMAIL_USER = process.env.EMAIL_USER ?? "";
+// Google shows app passwords in groups of four letters, but the spaces are not part of them
+export const EMAIL_APP_PASSWORD = (process.env.EMAIL_APP_PASSWORD ?? "").replaceAll(" ", "");
+
+// Six digits are easy to guess, so every code has few tries and every email gets few codes
+export const CODE_LENGTH = 6;
+export const CODE_VALID_MINUTES = 15;
+export const MAX_CODE_ATTEMPTS = 5;
+export const CODE_WAIT_SECONDS = 60;
+export const MAX_CODES_PER_HOUR = 5;
 
 // BR-B17: which roles may make which booking type in which room type.
 // Record<RoomType, …> makes TypeScript check that every room type is covered.

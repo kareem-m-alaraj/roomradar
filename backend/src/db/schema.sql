@@ -33,6 +33,21 @@ CREATE TABLE IF NOT EXISTS sessions (
   role       TEXT NOT NULL CHECK (role IN ('student', 'club', 'admin'))
 ) STRICT;
 
+-- Codes sent by email. A new account waits here and is only added to users
+-- after the code was entered, so every student in users owns their email.
+CREATE TABLE IF NOT EXISTS email_codes (
+  id            TEXT PRIMARY KEY, -- random, only known to the browser that asked for the code
+  purpose       TEXT NOT NULL CHECK (purpose IN ('sign-up', 'reset-password')),
+  email         TEXT NOT NULL COLLATE NOCASE,
+  code_hash     TEXT NOT NULL,    -- "salt:hash", never the real code
+  name          TEXT,             -- only for sign-up
+  password_hash TEXT,             -- only for sign-up
+  attempts_left INTEGER NOT NULL,
+  created_at    TEXT NOT NULL,
+  expires_at    TEXT NOT NULL,
+  CHECK (purpose <> 'sign-up' OR (name IS NOT NULL AND password_hash IS NOT NULL))
+) STRICT;
+
 -- ---------- Campus ----------
 
 CREATE TABLE IF NOT EXISTS buildings (
